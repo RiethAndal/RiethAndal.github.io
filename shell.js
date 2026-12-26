@@ -1,6 +1,8 @@
 // Builds the whole index.html from the site's content. The editor uses it to save.
 function sitePage(C){
   const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  // a new number each time the files change, so nobody sees an old copy
+  const q=C.build?'?v='+C.build:'';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,14 +15,14 @@ function sitePage(C){
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css${q}">
 </head>
 <body>
 <main id="app"><h1 class="word">${e(C.word)}.</h1></main>
 <script type="application/json" id="content">${JSON.stringify(C).replace(/</g,'\\u003c')}</script>
-<script src="shell.js"></script>
-<script src="game.js"></script>
-<script src="app.js"></script>
+<script src="shell.js${q}"></script>
+<script src="game.js${q}"></script>
+<script src="app.js${q}"></script>
 </body>
 </html>
 `;
