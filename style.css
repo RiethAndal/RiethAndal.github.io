@@ -63,6 +63,7 @@ h2{font-size:clamp(44px,7vw,124px);line-height:.9;letter-spacing:-.055em;font-we
 
 /* one song, one video */
 .feat{padding-top:20vh;padding-bottom:20vh}
+.feat>.vid{max-width:calc(80svh*16/9)}
 .feat .quo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--g);align-items:center;margin-top:clamp(26px,3vw,48px)}.quo .by{margin:0}
 .q{font-size:clamp(22px,2.1vw,36px);line-height:1.18;letter-spacing:-.025em;font-weight:600}.by small{display:block;opacity:.7;font-size:16px}.by{display:flex;align-items:center;gap:12px;margin-top:18px}
 .more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,5vw,80px) clamp(18px,2.4vw,44px);margin-top:clamp(28px,4vw,64px)}.more p{max-width:32em;margin-top:6px}.more .vid video{object-fit:contain}.more h3{font-size:clamp(20px,1.7vw,28px);letter-spacing:-.03em;margin-top:16px;line-height:1.1}
