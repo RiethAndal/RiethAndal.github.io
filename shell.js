@@ -19,6 +19,7 @@ function sitePage(C){
 <main id="app"><h1 class="word">${e(C.word)}.</h1></main>
 <script type="application/json" id="content">${JSON.stringify(C).replace(/</g,'\\u003c')}</script>
 <script src="shell.js"></script>
+<script src="game.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
