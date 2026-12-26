@@ -178,3 +178,5 @@ footer{padding:0 var(--g) 40px;display:flex;flex-wrap:wrap;gap:6px 30px}footer a
 .one .nums{order:4;margin:0}.nums{gap:8px 16px}.nums dt{font-size:32px}.nums dd{font-size:14px}.ost::before{background:linear-gradient(rgba(5,5,18,.66),transparent 48%,rgba(5,5,18,.85) 74%)}.ost .mp{grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}.ost .mp>div{display:contents}.ost .mps{grid-column:1/-1;margin-top:0}.gs button{font-size:23px}#gd{font-size:15px}.gt .d{font-size:17px}}
 .gt h2{font-size:min(clamp(44px,6.6vw,118px),12.4svh)}.ost .mps button,.maj .mps button{min-width:78px;flex:0 1 var(--w)}
 .lt .mq{margin-top:22px}.tw .tqq{font-weight:600}.tw .by{margin-top:10px}.tw p{max-width:38em}
+/* full screen sections sit right at the top when you jump to them */
+.one,.two,.ost,.leg,.maj,.tv{scroll-margin-top:calc(var(--top)*-1)}
