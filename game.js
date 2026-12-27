@@ -215,8 +215,85 @@ Object.assign(NEW,{hall:(g,w,h,L)=>horror(g,w,h,L,0),stalk:(g,w,h,L)=>horror(g,w
 
 const W3={k3ready:['ready','drift'],k3run:['run','village'],k3float:['float','village'],k3dusk:['dusk','evening'],k3rain:['rain','vnight'],k3crazy:['crazy','crazy']};let wl=0;
 G.is3=s=>!!W3[s];G.load3=()=>{if(wl)return;wl=1;const s=document.createElement('script');s.src='world.js'+(document.querySelector('script[src^="game.js"]')?.src.match(/\?.*$/)?.[0]||'');s.onload=()=>window.World?.pre();document.head.append(s)};
-for(const k in W3)NEW[k]=(g,w,h,L)=>{if(!(window.World&&World.draw(g,w,h,W3[k][0],L,{go:T.go,dt:T.dt,calm:T.calm,full:G.full}))){g.imageSmoothingEnabled=false;const b=W3[k][1];NEW[b](g,w,h,L)}};
+for(const k in W3)NEW[k]=(g,w,h,L)=>{if(!(window.World&&World.draw(g,w,h,W3[k][0],L,{go:T.go,dt:T.dt,calm:T.calm,full:G.full,fx:N.on&&k==='k3crazy'?dropFx(N.v):null}))){g.imageSmoothingEnabled=false;const b=W3[k][1];NEW[b](g,w,h,L)}};
 Object.assign(NEW,{shooter:(g,w,h,L)=>shooter(g,w,h,'shooter',L),shooter2:(g,w,h,L)=>shooter(g,w,h,'shooter2',L),drift:(g,w,h,L)=>shooter(g,w,h,'drift',L),boot,crazy,village:(g,w,h,L)=>town(g,w,h,'village',L),rain:(g,w,h,L)=>town(g,w,h,'rain',L),evening:(g,w,h,L)=>town(g,w,h,'evening',L),vnight:(g,w,h,L)=>town(g,w,h,'vnight',L),room});
+/* ---- the drop, timed to the song. 157 beats a minute, four rounds of 16 beats, each one goes loud, quiet, loud, then a little sound ---- */
+const BT=.38188,D0=98.32,KS=[0,4,7.5,8,11.5,13],SNR=[2,6,10,14],s01=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)},eo=v=>1-(1-Math.max(0,Math.min(1,v)))**3;
+// when he hits each sound, in seconds: "listen", "mhm", plugging in, unplugging
+const SMP=[[100.92,101.37],[106.92,107.30],[113.11,113.34],[119.12,119.35]];
+G.now=null;const N={v:0,on:false};const tick=dt=>{if(G.now==null){N.on=false;return}if(!N.on||Math.abs(G.now-N.v)>.12)N.v=G.now;else N.v+=dt+(G.now-N.v-dt)*.12;N.on=true};
+const dropFx=s=>{const b=(s-D0)/BT;if(b<0){const H=[97.56,97.85,98.13],i=H.findLastIndex(x=>s>=x),a=i<0?9:s-H[i];return{n:-1,q:b,i,slow:i<0?.8:.12+.5*Math.exp(-a*16),punch:.7*Math.exp(-a*10),quiet:i<0?0:.35,roll:0,nod:0,kid:-1,score:0,combo:0,a}}
+const n=Math.min(3,Math.floor(b/16)),q=b-n*16,k=KS.findLastIndex(x=>q>=x),ka=(q-KS[k])*BT,sn=SNR.findLastIndex(x=>q>=x),big=k===0||k===1||k===3;
+const quiet=q<4?s01(2.5,3.2,q):0,hush=q>6.2&&q<7.5?s01(6.2,6.6,q):0,S=SMP[n];let roll=0;for(let i=0;i<n*4+4;i++){const at=(i>>2)*16+SNR[i%4];if(b>=at)roll+=(i%3===2?-1:1)*Math.PI/2*eo((b-at)/1.5)}
+let hit=0;for(let i=0;i<=n;i++)for(const x of[...KS,...SNR,8.5,9,9.5,10.5,11,12,12.5,13.5,14.5,15])if(b>=i*16+x)hit+=eo((b-i*16-x)/.9);
+const un=n===3&&s>S[0]+.1&&q<8?s01(S[0]+.1,S[1],s):0;
+return{n,q,b,s,k,ka,slow:Math.max(.035,1-.965*quiet)*(1-.72*hush),punch:Math.exp(-ka*6.5)*(big?1:.6),snap:sn<0?0:Math.exp(-(q-SNR[sn])*BT*9),quiet,hush,un,roll,nod:n===1&&s>S[0]?Math.sin((s-S[0])*Math.PI*2/.19)*Math.exp(-(s-S[0])*3.5):0,kid:n*6+k,score:Math.round(1500*Math.pow(1.128,hit)),combo:Math.floor(hit*4)}};
+// chunky arcade letters, my own
+const GL={A:'0E11111F111111',B:'1E11111E11111E',C:'0E11101010110E',D:'1E11111111111E',E:'1F10101E10101F',F:'1F10101E101010',G:'0E11101711110F',H:'1111111F111111',I:'0E04040404040E',J:'0702020202120C',K:'11121418141211',L:'1010101010101F',M:'111B1515111111',N:'11111915131111',O:'0E11111111110E',P:'1E11111E101010',Q:'0E11111115120D',R:'1E11111E141211',S:'0F10100E01011E',T:'1F040404040404',U:'1111111111110E',V:'11111111110A04',W:'1111111515150A',X:'11110A040A1111',Y:'11110A04040404',Z:'1F01020408101F',0:'0E11131519110E',1:'040C040404040E',2:'0E11010608101F',3:'1F02040201110E',4:'02060A121F0202',5:'1F101E0101110E',6:'0608101E11110E',7:'1F010204080808',8:'0E11110E11110E',9:'0E11110F01020C','!':'04040404040004','.':'0000000000000C','-':'0000000E000000','+':'0004041F040400',x:'0000110A040A11',m:'00001A15151515',h:'10101619111111'};
+const GR={};const gl=c=>GR[c]??=[0,1,2,3,4,5,6].map(i=>parseInt((GL[c]||'00000000000000').slice(i*2,i*2+2),16));
+const pt=(g,str,X,Y,z,a,b,o={})=>{z=Math.max(1,Math.round(z));const W=str.length*6*z-z;let x=Math.round(o.left?X:o.right?X-W:X-W/2);const y=Math.round(Y-3.5*z);const lay=(dx,dy,c1,c2,e)=>[...str].forEach((c,i)=>{const G0=gl(c),jy=o.bob?Math.round(o.bob(i)):0;for(let r=0;r<7;r++){g.fillStyle=r<3?c1:c2;for(let k=0;k<5;k++)if(G0[r]>>(4-k)&1)g.fillRect(x+i*6*z+k*z+dx-e,y+r*z+dy+jy-e,z+e*2,z+e*2)}});const e=Math.max(1,Math.round(z*.45));lay(0,z*(z>2?1:0),'#14092e','#14092e',e);lay(0,0,'#14092e','#14092e',e);if(z>2)lay(0,Math.round(z*.6),b,b,0);lay(0,0,a,b,0);return W};
+const fitz=(str,A,z,n=1)=>Math.max(1,Math.min(z,Math.floor(A.bw/(str.length*6)),A.tight?Math.floor(A.tight/(n*9)):99));
+// where things can go without sitting on his writing
+const area=(w,h)=>{const wide=w>h;if(G.full)return{cx:w/2,cy:h*.42,l:0,r:w*.95,t:h*.07,b:h*.80,bw:w*.86,wide};if(wide)return{cx:w*.67,cy:h*.385,l:w*.40,r:w*.965,t:h*.135,b:h*.66,bw:w*.5,wide};const B=G.box||[.45,.60],t=h*B[0]+6,b=h*B[1]-6;return{cx:w/2,cy:(t+b)/2,l:0,r:w*.95,t,b,bw:w*.88,wide,tight:b-t}};
+let CP=null;const copy=(g,w,h)=>{CP??=cv(w,h);if(CP.width!==w||CP.height!==h){CP.width=w;CP.height=h}const c=CP.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(g.canvas,0,0);return CP};
+// what happens to the picture itself
+const bend=(g,w,h,F)=>{const A=area(w,h),q=F.q,cx=Math.round(A.cx),cy=Math.round(A.cy);g.imageSmoothingEnabled=false;
+if(F.n>=0&&q>=8&&q<15.95){const beat=q-8;
+ if(F.n===1){const c=copy(g,w,h),L=cx;g.save();g.beginPath();g.rect(0,0,L,h);g.clip();g.translate(L*2,0);g.scale(-1,1);g.drawImage(c,0,0);g.restore()}
+ else if(F.n===2){const m=q>=13?3:2,c=copy(g,w,h),W=Math.ceil(w/m),H=Math.ceil(h/m),HUE=['#ff5fa8','#5ce1ff','#ffcf3f','#5affb0','#b07aff'],live=Math.floor(beat)%(m*m);for(let y=0;y<m;y++)for(let x=0;x<m;x++){const i=y*m+x,fx=(x+y)%2;g.save();g.translate(x*W+(fx?W:0),y*H);g.scale(fx?-1:1,1);g.drawImage(c,0,0,w,h,0,0,W,H);g.restore();g.globalCompositeOperation='color';g.globalAlpha=i===live?0:.62;px(g,HUE[(i+(beat|0))%5],x*W,y*H,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over'}for(let i=1;i<m;i++){px(g,'#14092e',i*W-1,0,2,h);px(g,'#14092e',0,i*H-1,w,2)}}
+ else if(F.n===3){const c=copy(g,w,h),r=rng((beat|0)*7+3),k=Math.exp(-(beat%1)*3.4);for(let i=0;i<9;i++){const y=r()*h|0,H=6+r()*26|0,d=Math.round((r()-.5)*w*.34*k);g.drawImage(c,0,y,w,H,d,y,w,H)}g.globalCompositeOperation='screen';g.globalAlpha=.5*k;g.drawImage(c,Math.round(7*k),0);g.globalCompositeOperation='color';g.globalAlpha=.55*k;px(g,['#ff2f7d','#2fd4ff','#ffe04d'][(beat|0)%3],0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
+// a kick throws the picture at you, a few ghosts of it at least
+if(F.punch>.12){const c=copy(g,w,h);for(let i=1;i<4;i++){const z=1+i*.055*F.punch*(1.2-F.punch*.2);g.globalAlpha=.34*F.punch;g.drawImage(c,cx-cx*z,cy-cy*z,w*z,h*z)}g.globalAlpha=1}
+// and in the quiet everything loses its colour
+const d=Math.max(F.quiet,F.hush?F.hush*.75:0,F.un||0);if(d>.01){g.globalCompositeOperation='saturation';g.globalAlpha=Math.min(1,d*1.05);px(g,'#777',0,0,w,h);g.globalCompositeOperation='multiply';g.globalAlpha=d*.86;px(g,'#39406e',0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation='source-over'}};
+// the connect symbol: a socket and a plug. gap 0 is joined, 1 is pulled apart
+const link=(g,X,Y,z,gap,on,A,a)=>{const d=Math.round(gap*9),P=(c,x,y,w,h)=>px(g,c,X+x*z,Y+y*z,w*z,h*z),C=on?['#ffffff','#5affb0','#1f9d74']:['#ffffff','#ff5f7a','#b8264c'],L=Math.ceil((X-A.l)/z),R=Math.ceil((A.r*1.06-X)/z);
+for(const e of[1,0]){const k=e?'#14092e':0,B=(c,x,y,w,h)=>P(k||c,x-e,y-e,w+e*2,h+e*2);B(C[2],-L,-1,L-13-d,3);B(C[2],14+d,-1,R-14-d,3);B(C[1],-14-d,-7,12,15);B(C[1],3+d,-7,12,15);B(C[2],-2-d,-8,3,17);if(gap>.02){B(C[0],-1+d-3,-5,6,3);B(C[0],-1+d-3,3,6,3)}else B(C[2],0,-7,3,15)}
+P(C[0],-14-d,-7,12,3);P(C[0],3+d,-7,12,3);P(C[2],-14-d,5,12,3);P(C[2],3+d,5,12,3);
+if(on&&gap<.02&&a<.5){const q=1-a/.5,r=10+eo(a/.18)*5;for(const x of[-9,0,9])for(const s of[-1,1])P(x?'#5affb0':'#fff',x-1+Math.sign(x)*eo(a/.2)*2,s<0?-r-4*q:r,2,Math.max(1,Math.round(5*q)))}
+if(!on&&gap>.25){const f=(T.t*9|0)%2;for(let i=0;i<5;i++)P(i%2?'#fff':'#ffe04d',-1+(i%2?2:-2)*(f?1:-1),-7+i*3,2,3)}};
+const PAL=[['#ffffff','#5ce1ff'],['#fff6b0','#ff9a3d'],['#ffffff','#ff5fa8'],['#fff6b0','#ff3d5e']],WORD=[['NICE!','GREAT!'],['SICK!','CRAZY!'],['PERFECT!','UNREAL!'],['INSANE!','']],MUL=['x2','x4','x8','x16'];
+const over=(g,w,h,F)=>{const A=area(w,h),u=Math.max(1,Math.round((A.wide?h/324:w/200)*(G.full&&A.wide?1.25:1))),{q,n,s}=F,B=(A.wide?7:5)*u,say=(t,Y,z,c,o,m)=>pt(g,t,A.cx,Y,fitz(t,A,z,m),c[0],c[1],o);
+if(n<0){if(F.i>=0&&F.i<3)say(['3','2','1'][F.i],A.cy,(A.wide?17:12)*u*(1+.35*Math.exp(-F.a*12)),PAL[F.i]);return}
+const c=PAL[n],z2=2*u;
+// score and combo, if there's room
+if(!A.tight){const sx=A.r,sy=A.t+(A.wide?0:4)*u;pt(g,String(F.score).padStart(7,'0'),sx,sy,z2,'#fff','#ffe04d',{right:1});const cw=A.wide?74*u:60*u,left=F.quiet?1-F.quiet*.9:F.q<4?1:1-F.hush*.5;pt(g,'COMBO '+F.combo,sx,sy+13*u,u,'#fff',c[1],{right:1});px(g,'#14092e',sx-cw-u,sy+19*u,cw+u*2,5*u);px(g,left<.4?'#ff4d6d':c[1],sx-cw*left,sy+20*u,cw*left,3*u)}
+if(n===3&&q>=13.9){const a=(q-14)*BT,k=eo(a/.18),y=A.cy;const Z=Math.min(B,fitz('NEW HIGH',A,B,2));say('NEW HIGH',y-Z*4.3*k,Z,PAL[1],{bob:i=>Math.sin(T.t*9-i*.6)*u*1.5});say('SCORE!',y+Z*4.5*k,Z,PAL[2],{bob:i=>Math.sin(T.t*9-i*.6-3)*u*1.5});return}
+if(q<2.6)say(MUL[n],A.cy,B*(G.full?1.9:1.5)*(n<3?1:.85)*(1+.5*Math.exp(-q*BT*13)),c);
+else if(q>=4&&q<5.6)say('+'+[5000,20000,80000,320000][n],A.cy,B*.95*(1+.4*Math.exp(-(q-4)*BT*13)),c);
+else for(const[at,i]of[[10,0],[14,1]])if(q>=at&&q<at+1.7&&WORD[n][i])say(WORD[n][i],A.cy,B*1.15*(1+.4*Math.exp(-(q-at)*BT*13)),PAL[(n+i+1)%4],{bob:j=>Math.sin(T.t*10-j*.7)*u});
+// the four sounds
+const S=SMP[n],a=s-S[0];if(a<0||q>9.6)return;const fade=q<8?1:1-s01(8,9.6,q),y=A.cy;
+if(n===0&&q<8){for(let x=A.l;x<w;x+=3*u){const e=Math.exp(-(((x-A.cx)/(A.bw*.42))**2)),v=(Math.sin(x*.11/u+T.t*41)+Math.sin(x*.23/u-T.t*57))*e*(9+14*Math.exp(-((a-.1)**2)*160)+14*Math.exp(-((a-.33)**2)*160))*u;px(g,'#5ce1ff',x,y-Math.abs(v),2*u,Math.max(u,Math.abs(v)*2))}const st=a<.27?3:6;pt(g,'LISTEN'.slice(0,st).padEnd(6),A.cx,y,fitz('LISTEN',A,B*1.05),'#fff','#5ce1ff',{bob:i=>-6*u*Math.exp(-Math.max(0,a-(i<3?0:.27))*18)})}
+// "mhm" goes up at the end, so the word does too, and it nods
+if(n===1&&q<9.2){const st=a<.10?1:a<.2?2:3,z=fitz('MHM',A,B*1.9),nd=Math.max(0,Math.sin(a*Math.PI*2/.19))*Math.exp(-a*2.2);g.globalAlpha=q<8.4?1:1-s01(8.4,9.2,q);pt(g,'MHM'.slice(0,st).padEnd(3),A.cx,y,z,'#fff','#ffcf3f',{bob:i=>Math.round((nd*1.6-i*.8*s01(.12,.36,a))*z*.8)});g.globalAlpha=1}
+if(n>1&&q<9.6){const t2=S[1]-S[0],z=Math.max(1,Math.min(Math.floor(A.bw/46),A.tight?Math.floor(A.tight/19):Math.round((A.wide?5:4)*u)));g.globalAlpha=fade;if(n===2){const on=a>=t2-.02;link(g,A.cx,y,z,on?0:1-eo(a/t2)*.75,on,A,a-t2)}else{const k=a<.09?0:eo((a-.09)/.2);link(g,A.cx,y,z,k,k<.02,A,9)}g.globalAlpha=1}};
+
+/* ---- sideways shooter, way too much of everything ---- */
+const EN=[sprite(['...pp......','..pppp..w..','rrppPPPPww.','.rpPPkkPPww','rrppPPPPww.','..pppp..w..','...pp......'].map(r=>[...r].reverse().join('')),{p:'#ff5fa8',P:'#ff9ac8',w:'#fff',r:'#ffcf3f',k:'#2a1040'}),sprite(['...ccc...','..ccccc..','.cckkkcc.','cckwwwkcc','cckwrwkcc','cckwwwkcc','.cckkkcc.','..ccccc..','...ccc...'],{c:'#5ce1ff',k:'#103a5c',w:'#fff',r:'#ff3d5e'}),sprite(['yy.......yy','.yyy...yyy.','..yyyyyyy..','...yokoy...','..yyyyyyy..','.yyy...yyy.','yy.......yy'],{y:'#ffcf3f',o:'#ff7a3d',k:'#40101c'})];
+let BS=null;const boss=()=>BS??=(()=>{const c=cv(128,132),g=c.getContext('2d'),R=(k,x,y,w,h)=>px(g,k,x,y,w,h);const hull=['#5c1f6b','#8a2f8f','#c04aa8'];for(let i=0;i<54;i++){const q=Math.sqrt(1-(i/54)**2),W=104*q|0;R(hull[0],124-W,66-i,W+4,1);R(hull[0],124-W,65+i,W+4,1);if(i<46){R(hull[1],128-W*.94,66-i,W*.7,1)}if(i>14&&i<40)R(hull[2],130-W*.9,66-i,W*.35,1)}for(const y of[18,112]){R('#2a1040',52,y-9,66,18);R('#ff9a3d',46,y-6,12,12);R('#ffe9a8',44,y-3,8,6);R('#5c1f6b',62,y-13,50,26);R('#c04aa8',62,y-13,50,4);for(let k=0;k<5;k++)R('#ffcf3f',68+k*9,y-2,4,4)}for(let k=0;k<7;k++){R('#2a1040',60+k*9,44,5,3);R('#2a1040',60+k*9,85,5,3)}for(const[x,y,d]of[[22,52,-1],[22,80,1]]){R('#ffe9a8',x-10,y-3,16,6);R('#ff9a3d',x-4,y-5,18,10)}orb(g,44,66,19,'#2a1040');orb(g,44,66,15,'#ff3d5e');return c})();
+const wallS=(w,H,seed,up)=>{const c=cv(w,H),g=c.getContext('2d'),r=rng(seed);let x=0;while(x<w){const W=14+(r()*34|0),k=H*(.35+r()*.6)|0,y=up?0:H-k;px(g,'#1c0f44',x,y,W,k);px(g,'#3a1f7a',x,up?k-3:y,W,3);px(g,'#120830',x+W-3,y,3,k);for(let i=0;i<k/7;i++)if(r()>.45)px(g,r()>.5?'#5ce1ff':'#ff5fa8',x+3+r()*(W-9),y+r()*(k-4),4,2);x+=W}return c};
+const blitz=(g,w,h,L)=>{const t=N.on?N.v-79.6:T.t%6,b=N.on?(N.v-D0)/BT+64:T.t/BT,bf=b-Math.floor(b),A=area(w,h),wide=A.wide,full=G.full,y0=full?h*.10:A.t,y1=full?h*.90:wide?h*.70:A.b,mid=(y0+y1)/2,x0=wide&&!full?w*.40:w*.04,sh=Math.exp(-bf*7);
+if(T.bk!==w+'x'+h){T.bk=w+'x'+h;T.bs=sky(w,h,['#12062e','#3a0f5e','#a01d7d','#ff5f6d','#3a0f5e','#12062e']);T.b1=wallS(420,Math.round(h*.13),3,1);T.b2=wallS(420,Math.round(h*(wide?.2:.16)),8,0);T.b3=ridge(420,h,'#2a0c50',5,18,h*.62,'#7a2a9a')}
+g.save();g.translate(Math.round(Math.sin(b*9)*2.4*sh),Math.round(Math.cos(b*13)*2*sh));g.drawImage(T.bs,0,0);orb(g,w*(wide?.74:.6),mid,Math.round((y1-y0)*.42+sh*4),'#ffb07a');for(let i=0;i<7;i++)px(g,'#c43a7d',w*(wide?.74:.6)-(y1-y0)*.5,mid+i*7+((t*26)%7),(y1-y0),1+i*.7);tile(g,T.b3,t*90);
+for(let i=0;i<46;i++){const r=rng(i*5+2),v=320+r()*620,x=w-((t*v+r()*w*2)%(w*1.5));g.globalAlpha=.35+r()*.5;px(g,i%4?'#fff':'#5ce1ff',x,r()*h,14+v*.05,1)}g.globalAlpha=1;tile(g,T.b1,t*340,0);tile(g,T.b2,t*340,h-T.b2.height);
+const dead=s01(4.3,5.5,t),bx=mix2(w+20,w-(wide?112:92),eo((t-.7)/1)),by=mid+Math.sin(t*1.7)*(y1-y0)*.10,Z=Math.min(1.25,(y1-y0)/132),sx=x0+(wide?w*.06:14)+Math.sin(t*2.1)*10,sy=mid+Math.sin(t*3.3)*(y1-y0)*.27+Math.sin(t*7.1)*6;
+// the boss, and rings of bullets out of its eye
+if(t>.7){g.globalAlpha=1-s01(5,5.5,t);g.drawImage(boss(),Math.round(bx-44*Z),Math.round(by-66*Z),128*Z,132*Z);orb(g,Math.round(bx),Math.round(by),Math.round((9+sh*4)*Z),sh>.5?'#fff':'#ffe9a8');g.globalAlpha=1}
+for(let k=Math.max(0,Math.floor(t/.191)-16);k<=t/.191;k++){const e=k*.191,u=t-e;if(e<1.5||e>4.6)continue;for(let j=0;j<11;j++){const a=Math.PI+(j-5)*.27+Math.sin(k*.7)*.5,R=u*(96+k%3*22),x=bx+Math.cos(a)*R,y=by+Math.sin(a)*R;if(x<x0-20||y<y0-14||y>y1+14)continue;px(g,'#fff',x-2,y-2,5,5);px(g,k%2?'#ff3d8f':'#ffb02f',x-1,y-1,3,3)}}
+// swarms, and everything blowing up
+for(let i=0;i<64;i++){const e=i*.082,u=t-e;if(u<0||u>3)continue;const r=rng(i*13+5),v=170+r()*130,kx=sx+50+r()*(w-sx-70)*.8,x=w+12-v*u,g0=Math.floor(i/8),y=mid+Math.sin(u*4.6+i*.55+g0)*(y1-y0)*(.24+.18*(g0%3)/2)+(g0%2?-1:1)*8,ku=(w+12-kx)/v;if(u<ku){const s=EN[g0%3];g.drawImage(s,Math.round(x-s.width/2),Math.round(y-s.height/2+((t*12+i|0)%2)))}else{const q=u-ku,ky=mid+Math.sin(ku*4.6+i*.55+g0)*(y1-y0)*(.24+.18*(g0%3)/2)+(g0%2?-1:1)*8;if(q<.42){if(q<.1)orb(g,Math.round(kx),Math.round(ky),Math.round(5+q*110),q<.05?'#fff':'#ffe04d');for(let j=0;j<9;j++){const a=j*.7+i,R=q*(90+j*9);px(g,['#fff','#ffe04d','#ff7a3d','#ff5fa8'][(j+i)%4],kx+Math.cos(a)*R,ky+Math.sin(a)*R,q<.22?3:2,q<.22?3:2)}}}}
+// his ship: five guns, two helpers and a big laser on the beat
+for(let j=-2;j<=2;j++)for(let i=0;i<9;i++){const d=((t*560+i*56+j*17)%(w-sx));px(g,j?'#5ce1ff':'#fff',sx+26+d,sy+j*(4+d*.13),11,2)}
+const bm=Math.floor(b)%2===0?Math.exp(-bf*2.6):0;if(bm>.12){const H=Math.round(15*bm);px(g,'#ff5fa8',sx+24,sy-H-2,w,H*2+4);px(g,'#ffcf3f',sx+24,sy-H,w,H*2);px(g,'#fff',sx+24,sy-H*.6,w,H*1.2);orb(g,Math.round(sx+26),Math.round(sy),H+5,'#fff')}
+for(const s of[-1,1]){const X=sx-6+Math.cos(t*6+s)*5,Y=sy+s*21+Math.sin(t*6)*3;orb(g,Math.round(X),Math.round(Y),4,'#ffcf3f');orb(g,Math.round(X),Math.round(Y),2,'#fff');for(let i=0;i<5;i++){const u=(t*2.2+i/5)%1;px(g,'#5affb0',mix2(X,bx,u),mix2(Y,by,u*u)+Math.sin(u*Math.PI)*s*34,5,3)}}
+g.drawImage(SHIP,Math.round(sx),Math.round(sy-9));flame(g,sx,sy,1);
+// and the end of it
+if(t>4.2)for(let i=0;i<16;i++){const e=4.2+i*.075,q=t-e;if(q<0||q>.5)continue;const r=rng(i*31),x=bx+(r()-.35)*110*Z,y=by+(r()-.5)*110*Z;orb(g,Math.round(x),Math.round(y),Math.round((6+q*52)*(1-q)),q<.1?'#fff':q<.25?'#ffe04d':'#ff7a3d')}
+g.restore();const u=wide?1:Math.max(1,Math.round(w/170)),bw=Math.min(A.bw*.55,130*u);if(t>1.3&&!A.tight){px(g,'#14092e',A.r-bw-2,A.t-2,bw+4,9);px(g,'#3a1f5e',A.r-bw,A.t,bw,5);const hp=bw*(1-s01(1.6,4.9,t));px(g,hp<bw*.3?'#ff3d5e':'#ffcf3f',A.r-hp,A.t,hp,5);pt(g,'BOSS',A.r-bw-6,A.t+3,1,'#fff','#ff9ac8',{right:1})}
+if(t>.25&&t<1.1){const k=s01(.25,.36,t)*(1-s01(.95,1.1,t)),H=Math.round(9*k*(full?1.6:1));px(g,'#14092e',0,A.cy-H-3,w,H*2+6);px(g,'#ff3d5e',0,A.cy-H-3,w,2);px(g,'#ff3d5e',0,A.cy+H+1,w,2);if(k>.8)pt(g,'WARNING',A.cx,A.cy,fitz('WARNING',A,full&&wide?3:2),'#fff','#ff3d5e')}
+if(dead>.9)return};
+NEW.blitz=blitz;G.scenes.blitz='Sideways shooter with a boss, going crazy';
 let sc0='',sc1='',wipe=1;
 G.reset=()=>{T.hp=1;T.shots=[]};
 // one frame. scene: which one, L: how loud the song is, go: is it playing, hp: how far through this part
@@ -224,6 +301,6 @@ G.frame=(c,scene,L,dt,go,left=1,calm)=>{const cw=c.clientWidth,ch=c.clientHeight
 if(!calm){T.t+=dt*(go?1:.55);T.x+=dt*(go?46+L*46:16);T.z=(T.z||0)+dt*(go?1.7+L*1.9:.6);T.jump=Math.max(0,T.jump-dt*(scene==='snow'?.9:1.5));T.hp=left;if(scene==='snow'&&go&&T.jump<=0&&T.t-T.last>2.6){T.jump=1.1;T.last=T.t;T.spin=(T.t*10|0)%3-1||1}
 if(scene==='boss'&&T.t-T.last>(go?1.5-L*.5:3.4)){T.last=T.t;T.shots.push({x:w*(w>h?.62:.5)})}if(T.last>T.t)T.last=0;T.shots.forEach(o=>o.x-=dt*(go?105:50));T.shots=scene==='boss'?T.shots.filter(o=>o.x>-20):[]}
 if(!sc1)sc0=sc1=scene;if(scene!==sc1){sc0=sc1;sc1=scene;wipe=calm?1:0}
-if(wipe<1)wipe=Math.min(1,wipe+dt/.9);if(W3[scene])G.load3();const old=wipe<.5;paint(g,w,h,old?sc0:sc1,L);
+if(wipe<1)wipe=Math.min(1,wipe+dt/(sc1==='k3crazy'||sc1==='blitz'||sc0==='blitz'?.5:.9));if(W3[scene])G.load3();tick(dt);const old=wipe<.5,sn=old?sc0:sc1;paint(g,w,h,sn,L);if(N.on&&!calm&&(sn==='k3crazy'||sn==='crazy')){const F=dropFx(N.v);bend(g,w,h,F);over(g,w,h,F)}
 if(wipe<1){const k=Math.abs(wipe-.5)*2,R=k*Math.hypot(w,h)*.62,X=w*(w>h?.66:.5),Y=h*.62;g.fillStyle='#000';for(let y=0;y<h;y+=2){const q=R*R-(y-Y)**2,a=q>0?Math.sqrt(q):0;g.fillRect(0,y,Math.max(0,Math.round(X-a)),2);g.fillRect(Math.round(X+a),y,w,2)}}};
 }
