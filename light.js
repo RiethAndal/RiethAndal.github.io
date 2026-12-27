@@ -1,7 +1,7 @@
 // The light on the first screen, made in code. White light goes through a slanted piece of glass and every
 // colour bends by its own amount, so the middle stays bright and only the edges split. Then it's put on film.
 (()=>{
-const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}',HEAD='precision highp float;uniform vec2 R;uniform float T,K,L;uniform vec2 M;';
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}',HEAD='precision highp float;uniform vec2 R;uniform float T,K,L;uniform vec2 M;uniform vec4 FX;';
 const LIGHT=HEAD+`
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -16,7 +16,7 @@ void main(){
  vec3 c=vec3(0.);
  // where the light comes in, and which way it leans
  vec2 S=vec2(A.x*mix(.42,.55,tall),A.y*1.30)+vec2(M.x*.05,M.y*.04);vec2 v=w-S;float r=length(v);
- float th=atan(v.x,-v.y)+mix(.62,.42,tall)+M.x*.16+.06*sin(T*.16)-(1.-K)*.7;
+ float th=atan(v.x,-v.y)+mix(.62,.42,tall)+M.x*.16+.06*sin(T*.16)-(1.-K)*.7+FX.x;
  float grain=.72+.56*n(vec2(th*21.+T*.05,r*.7))*n(vec2(th*57.,r*1.1+2.));
  float reach=smoothstep(.05,.40,r)*exp(-pow(max(r-.30,0.)/.70,2.));
  // the second one, a long streak along the top
@@ -25,9 +25,9 @@ void main(){
  for(int i=0;i<14;i++){float x=(float(i)+.5)/14.;vec3 k=wl(x);
   // one side of the beam is sharp, the other just fades, like the edge of a prism
   float d=th-mix(-.085,.085,x);float fan=d>0.?exp(-d*d*26.):exp(-d*d*9.);
-  c+=k*fan*reach*grain*vec3(.17,.44,1.0)*.062;
+  c+=k*fan*reach*grain*mix(vec3(.17,.44,1.0),vec3(1.05,.40,.26),FX.z)*(.062+.050*FX.w*FX.y);
   float e=q.y-mix(-.075,.085,x);float st=e>0.?exp(-e*e*42.):exp(-e*e*260.);
-  c+=k*st*run*vec3(.16,.34,1.)*.0*K;}
+  c+=k*st*run*mix(vec3(.16,.34,1.),vec3(1.,.42,.30),1.-FX.z)*.085*FX.w*max(0.,FX.y-.75)*K;}
  c*=(.86+.8*L);
  // where it's brightest it burns towards white, the way film does
  float lum=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(lum)*vec3(1.12,1.,.86),smoothstep(.25,1.3,lum)*.55);
@@ -35,14 +35,14 @@ void main(){
  c+=vec3(.0022,.0045,.0065)+vec3(.024,.010,.020)*smoothstep(.5,-.9,w.x/A.x)*(.6+.8*fb(p*2.+T*.02));
  float ed=smoothstep(A.x*.62,A.x*1.10,-w.x*.8-w.y*.6+.05*sin(T*.1)+.10*(fb(vec2(p.y*2.,T*.05))-.5));c+=vec3(.235,.050,.036)*ed*ed*K*(1.+.6*L);
  // keep it quiet behind the menu and the writing
- float y=gl_FragCoord.y/R.y;c*=mix(1.,.45,smoothstep(.86,1.,y))*mix(.62,1.,smoothstep(-.05,mix(.30,.46,tall),y));
+ float y=gl_FragCoord.y/R.y;c*=mix(mix(1.,.45,smoothstep(.86,1.,y)),1.,FX.w)*mix(mix(.62,1.,FX.w),1.,smoothstep(-.05,mix(.30,.46,tall),y));
  gl_FragColor=vec4(sqrt(c/(1.+c*.75)),1.);}`;
 const FILM=HEAD+`
-uniform sampler2D B;uniform vec3 D[9];uniform vec4 P[9],Q[9];
+uniform sampler2D B;uniform vec3 D[12];uniform vec4 P[12],Q[12];uniform vec4 CA,LG;
 // the circles are clear glass with a colour running through them. Going from the front one to the back one, each adds its
 // colour and then bends where we look next, so you see the light and the other circles through it, squeezed at the edge
 vec3 look(vec2 p,float k){vec3 o=vec3(0.);float tr=1.;
- for(int i=0;i<9;i++){vec3 d=D[i];if(d.z<1.)continue;vec2 v=(p-d.xy)/d.z;float r=length(v);if(r>=1.)continue;
+ for(int i=0;i<12;i++){vec3 d=D[i];if(d.z<1.)continue;vec2 v=(p-d.xy)/d.z;float r=length(v);if(r>=1.)continue;
   float a=1.-smoothstep(1.-1.6/d.z,1.,r),rim=smoothstep(.76,1.,r);rim*=rim;
   float g=smoothstep(-.95,.95,dot(v,vec2(sin(Q[i].w),cos(Q[i].w))));
   vec3 c=mix(P[i].rgb,Q[i].rgb,g);float op=P[i].a*mix(1.,.34,g);
@@ -55,7 +55,9 @@ vec3 look(vec2 p,float k){vec3 o=vec3(0.);float tr=1.;
  return o+tr*texture2D(B,clamp(p/R,0.,1.)).rgb;}
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float g(vec2 f,float s){return h(f+s)+h(f+s+17.3)-1.;}
-void main(){float fr=floor(T*13.);vec2 weave=vec2(h(vec2(fr,1.))-.5,h(vec2(fr,2.))-.5)*1.4*step(.01,T);vec2 f=gl_FragCoord.xy+weave;vec3 c=vec3(look(f,.50).r,look(f,.56).g,look(f,.62).b);
+// the camera for the show: it leans in on the beat, turns, and holds up mirrors
+vec2 cam(vec2 f){if(CA.x==0.)return f;vec2 c=.5*R,p=f-c;float s=sin(CA.y),k=cos(CA.y);p=mat2(k,-s,s,k)*p/CA.x;if(CA.z>2.5){float g=6.28318/CA.z,t=atan(p.y,p.x);t=abs(mod(t+g*.5,g)-g*.5);p=length(p)*vec2(cos(t),sin(t));}else{if(CA.z>.5)p.x=abs(p.x);if(CA.z>1.5)p.y=abs(p.y);}return p+c;}
+void main(){float fr=floor(T*13.);vec2 weave=vec2(h(vec2(fr,1.))-.5,h(vec2(fr,2.))-.5)*1.4*step(.01,T);vec2 f=gl_FragCoord.xy+weave;vec2 e=cam(f);vec3 c=vec3(look(e,.50-CA.w).r,look(e,.56).g,look(e,.62+CA.w).b);if(LG.z>0.){vec2 u=max(abs(f-.5*R)-LG.xy*.85,0.)/(LG.y*1.1);c*=1.-LG.z*exp(-dot(u,u));}
  // grain, bigger clumps plus a fine one, a little different in each colour like real film
  vec2 a=floor(f/1.6),b=floor(f*.95);float s=mod(fr,97.)*3.17;float l=dot(c,vec3(.33));vec3 gr=vec3(g(a,s),g(a,s+5.),g(a,s+9.))*.55+g(b,s+31.)*.75;
  c+=gr*mix(.052,.030,l);
@@ -69,8 +71,8 @@ const prog=f=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS]
 const boot=()=>{gl=CV.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('no webgl');P1=prog(LIGHT);P2=prog(FILM);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);TX=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,TX);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);FB=gl.createFramebuffer()};
 // the light is soft so it's worked out small and scaled up, the grain is full size
 const size=()=>{if(!el||!gl)return;w=el.clientWidth;H=el.clientHeight;const d=Math.min(devicePixelRatio||1,1.75)*Math.max(.7,q);CV.width=Math.round(w*d);CV.height=Math.round(H*d);bw=Math.max(2,Math.round(w*.5*q));bh=Math.max(2,Math.round(H*.5*q));gl.bindTexture(gl.TEXTURE_2D,TX);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,bw,bh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,TX,0)};
-const DD=new Float32Array(27),DP=new Float32Array(36),DQ=new Float32Array(36);
-const pass=(P,W,h,t,k)=>{gl.viewport(0,0,W,h);gl.useProgram(P.p);gl.uniform2f(P.u('R'),W,h);gl.uniform1f(P.u('T'),t);gl.uniform1f(P.u('K'),k);gl.uniform1f(P.u('L'),lv);gl.uniform2f(P.u('M'),m.x,m.y);if(P===P2){const s=CV.width/(el?.clientWidth||w),L=window.Hero?.discs?.()||[];DD.fill(0);L.slice(0,9).forEach((b,i)=>{DD.set([b.x*s,CV.height-b.y*s,b.r*s],i*3);DP.set(b.a,i*4);DQ.set(b.b,i*4)});gl.uniform3fv(P.u('D'),DD);gl.uniform4fv(P.u('P'),DP);gl.uniform4fv(P.u('Q'),DQ)}gl.drawArrays(gl.TRIANGLES,0,3)};
+const DD=new Float32Array(36),DP=new Float32Array(48),DQ=new Float32Array(48);
+const pass=(P,W,h,t,k)=>{gl.viewport(0,0,W,h);gl.useProgram(P.p);gl.uniform2f(P.u('R'),W,h);gl.uniform1f(P.u('T'),t);gl.uniform1f(P.u('K'),k);gl.uniform1f(P.u('L'),lv);gl.uniform2f(P.u('M'),m.x,m.y);const X=window.Hero?.fx;gl.uniform4f(P.u('FX'),X?X.beam*X.z:0,X?X.gain:0,X?X.warm*X.z:0,X?X.z:0);if(P===P2){const s=CV.width/(el?.clientWidth||w),L=window.Hero?.discs?.()||[];DD.fill(0);L.slice(0,12).forEach((b,i)=>{DD.set([b.x*s,CV.height-b.y*s,b.r*s],i*3);DP.set(b.a,i*4);DQ.set(b.b,i*4)});gl.uniform3fv(P.u('D'),DD);gl.uniform4fv(P.u('P'),DP);gl.uniform4fv(P.u('Q'),DQ);gl.uniform4f(P.u('CA'),X?X.zoom:0,X?X.rot:0,X?X.fold:0,X?X.split*X.z:0);gl.uniform4f(P.u('LG'),X?X.hw*s:1,X?X.hh*s:1,X?X.z*.40:0,0)}gl.drawArrays(gl.TRIANGLES,0,3)};
 const draw=(t,k)=>{gl.bindTexture(gl.TEXTURE_2D,TX);gl.bindFramebuffer(gl.FRAMEBUFFER,FB);pass(P1,bw,bh,t,k);gl.bindFramebuffer(gl.FRAMEBUFFER,null);pass(P2,CV.width,CV.height,calm?0:t,k)};
 let fr=0,fa=0;const loop=ms=>{raf=requestAnimationFrame(loop);if(!el?.isConnected||document.hidden)return;if(el.getBoundingClientRect().bottom<=0){last=ms;return}const gap=ms-last,dt=Math.min(.05,gap/1000);last=ms;if(gap<200){fa+=gap;if(++fr>=50){if(fa/fr>26&&q>.55&&ms-t0>2500){q*=.75;size()}fr=fa=0}}lv+=(lev()-lv)*.14;m.x+=(M.x-m.x)*Math.min(1,dt*1.8);m.y+=(M.y-m.y)*Math.min(1,dt*1.8);const t=(ms-t0)/1000,k=1-(1-Math.min(1,t/2.4))**3;draw(t+20,k)};
 CV.addEventListener('webglcontextlost',e=>{e.preventDefault();dead=true;cancelAnimationFrame(raf);CV.remove();el?.classList.remove('glass')});
