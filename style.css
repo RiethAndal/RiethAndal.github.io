@@ -274,7 +274,7 @@ footer{padding:0 var(--g) 40px;display:flex;flex-wrap:wrap;gap:6px 30px}footer a
 /* the edges of a video still turn the page, YouTube would keep those taps */
 .tp{display:none}
 @media(max-width:800px){#rs .ob.v .tp{display:block;position:absolute;top:0;left:0;width:24%;height:100%;z-index:3}#rs .ob.v.run .tp{height:74%}#rs .ob.v .tp+.tp{left:auto;right:0}}
-@media(max-width:800px){.hv{height:100svh}.hv .rp{position:relative;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.hv .ob{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}.hv .drag .ob{transition:none}
+@media(max-width:800px){.hv{height:230svh}.hv .rp{position:sticky;top:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.hv .ob{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}.hv .drag .ob{transition:none}
 #heavenly .tp{display:block;position:absolute;top:14%;left:0;width:17%;height:70%;z-index:3}#heavenly .tp+.tp{left:auto;right:0}#heavenly .ob.v .tp{top:0;width:24%;height:100%}#heavenly .ob.v.run .tp{height:74%}
 /* all three rows of reviews on one phone screen */
 .rev{min-height:100svh;display:flex;flex-direction:column;justify-content:space-evenly;padding-top:calc(var(--top) + 4px);padding-bottom:calc(var(--bar) + 10px)}.rev .rh{display:flex;align-items:center;width:100%}.rev .rh h2{font-size:clamp(29px,8.6vw,40px)}.rev .pz{margin:0}.rev .rail,.rev .rh+.rail{margin-top:12px}.rail figure{padding-right:36px}.rail blockquote{font-size:clamp(23px,6.6vw,30px)}.rail figcaption{margin-top:10px;font-size:16px}
