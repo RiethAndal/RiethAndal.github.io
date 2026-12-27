@@ -22,6 +22,7 @@ function sitePage(C){
 <script type="application/json" id="content">${JSON.stringify(C).replace(/</g,'\\u003c')}</script>
 <script src="shell.js${q}"></script>
 <script src="game.js${q}"></script>
+<script src="hero.js${q}"></script>
 <script src="app.js${q}"></script>
 </body>
 </html>
