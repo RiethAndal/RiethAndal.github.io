@@ -228,3 +228,4 @@ footer{padding:0 var(--g) 40px;display:flex;flex-wrap:wrap;gap:6px 30px}footer a
 .vsw{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 20px;border:2px solid currentColor;width:max-content;max-width:100%}.vsw button{opacity:1;padding:0 18px;min-height:46px;font-weight:600;font-size:17px;letter-spacing:-.02em}.vsw button+button{border-left:2px solid currentColor}.vsw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 
 @media(max-width:800px){.slide .ob.kept{width:min(100cqw,98cqh)}.slide:has(.kept) .ob.q{width:92cqw}.slide:has(.kept) .ob.q .big{font-size:min(6cqw,7.4cqh,27px)}.slide:has(.kept) .ob.q .dn{display:block;font-size:15px;margin-top:4px}.slide:has(.kept) .ob.q .sm{display:none}.slide:has(.kept) .ob.q .by{margin-top:8px;font-size:15px}.slide:has(.kept) .ob.q .fc{width:26px;height:26px}.vsw{margin:8px 0 10px}.vsw button{min-height:44px;font-size:16px;padding:0 14px}}
+.ab.yt.after .ya canvas{opacity:1}
