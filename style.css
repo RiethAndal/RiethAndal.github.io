@@ -208,3 +208,6 @@ footer{padding:0 var(--g) 40px;display:flex;flex-wrap:wrap;gap:6px 30px}footer a
 @media(max-width:800px){.hv{height:230svh}.hv .slide{grid-template-rows:auto auto minmax(0,1fr) auto}.hv .sub{margin-top:-6px;font-size:16px;order:0}.hv .nums{margin:10px 0 14px}.hv .nums dt{font-size:28px}}
 .hv .vid{margin:0!important}
 .hv .nums dd{white-space:nowrap}@media(max-width:800px){.slide{padding-top:12px}.tv{scroll-margin-top:0}.chat ol{bottom:14px}}
+
+.cr{flex-basis:100%;width:100%;font-size:15px;opacity:.75}.cr summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.cr ul{list-style:none;margin:6px 0 0;padding:0;columns:3 260px;gap:28px}.cr li{padding:4px 0;break-inside:avoid;line-height:1.35}
+.cr li a{display:inline;min-height:0;padding:0}
