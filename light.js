@@ -1,0 +1,64 @@
+// The light on the first screen, made in code. White light goes through a slanted piece of glass and every
+// colour bends by its own amount, so the middle stays bright and only the edges split. Then it's put on film.
+(()=>{
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}',HEAD='precision highp float;uniform vec2 R;uniform float T,K,L;uniform vec2 M;';
+const LIGHT=HEAD+`
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return n(p)*.55+n(p*2.1+7.)*.28+n(p*4.3+3.)*.17;}
+// what each colour of light looks like, 0 red to 1 violet. They add up to a warm white
+vec3 wl(float x){vec3 c=vec3(exp(-pow((x-.13)/.20,2.))+.16*exp(-pow((x-.98)/.10,2.)),exp(-pow((x-.44)/.17,2.)),exp(-pow((x-.78)/.19,2.)));return c;}
+void main(){
+ float mn=min(R.x,R.y*1.5);vec2 p=(gl_FragCoord.xy-.5*R)/mn;vec2 A=.5*R/mn;
+ float tall=smoothstep(1.1,.7,R.x/R.y);
+ // the glass isn't perfect, it bends things a little and slowly
+ vec2 w=p+(vec2(fb(p*1.6+vec2(T*.031,-T*.02)),fb(p*1.6+vec2(5.-T*.024,T*.028)))-.5)*.16;
+ vec3 c=vec3(0.);
+ // where the light comes in, and which way it leans
+ vec2 S=vec2(-A.x*mix(.50,.30,tall),A.y*mix(.10,-.20,tall))+vec2(M.x*.05,M.y*.04);vec2 v=w-S;float r=length(v);
+ float th=atan(v.x,-v.y)+.42+M.x*.30+.05*sin(T*.16)-(1.-K)*1.3;
+ float grain=.72+.56*n(vec2(th*21.+T*.05,r*.7))*n(vec2(th*57.,r*1.1+2.));
+ float reach=smoothstep(.02,.34,r)*exp(-pow(max(r-.42,0.)/.44,2.));
+ // the second one, a long streak along the top
+ vec2 B=vec2(-A.x*.06,A.y*mix(.74,.80,tall))-M*.04;float ca=cos(.37+M.y*.10),sa=sin(.37+M.y*.10);vec2 q=w-B;q=vec2(q.x*ca+q.y*sa,-q.x*sa+q.y*ca);q.y+=q.x*q.x*.22-.02*sin(T*.12);
+ float run=exp(-pow((q.x-.12)/.56,2.))*(.75+.5*n(vec2(q.x*2.-T*.04,q.y*16.)));
+ for(int i=0;i<14;i++){float x=(float(i)+.5)/14.;vec3 k=wl(x);
+  // one side of the beam is sharp, the other just fades, like the edge of a prism
+  float d=th-mix(-.34,.26,x);float fan=d>0.?exp(-d*d*150.):exp(-d*d*7.5);
+  c+=k*fan*reach*grain*vec3(1.22,.92,1.)*.235;
+  float e=q.y-mix(-.075,.085,x);float st=e>0.?exp(-e*e*42.):exp(-e*e*260.);
+  c+=k*st*run*vec3(.16,.34,1.)*.120*K;}
+ c*=(.86+.8*L);
+ // where it's brightest it burns towards white, the way film does
+ float lum=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(lum)*vec3(1.12,1.,.86),smoothstep(.25,1.3,lum)*.55);
+ // old film is never fully black, a bit of plum on the left and warmth leaking in on the right
+ c+=vec3(.0100,.0055,.0105)+vec3(.020,.007,.016)*smoothstep(.5,-.9,w.x/A.x)*(.6+.8*fb(p*2.+T*.02));
+ float ed=smoothstep(A.x*.70,A.x*1.04,w.x+.05*sin(T*.1)+.10*(fb(vec2(p.y*2.,T*.05))-.5));c+=vec3(.27,.045,.022)*ed*ed*K*(1.+.6*L);
+ // keep it quiet behind the menu and the writing
+ float y=gl_FragCoord.y/R.y;c*=mix(1.,.45,smoothstep(.86,1.,y))*mix(.62,1.,smoothstep(-.05,mix(.30,.46,tall),y));
+ gl_FragColor=vec4(sqrt(c/(1.+c*.75)),1.);}`;
+const FILM=HEAD+`
+uniform sampler2D B;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float g(vec2 f,float s){return h(f+s)+h(f+s+17.3)-1.;}
+void main(){float fr=floor(T*13.);vec2 weave=vec2(h(vec2(fr,1.))-.5,h(vec2(fr,2.))-.5)*1.4*step(.01,T);vec2 f=gl_FragCoord.xy+weave;vec3 c=texture2D(B,f/R).rgb;
+ // grain, bigger clumps plus a fine one, a little different in each colour like real film
+ vec2 a=floor(f/1.6),b=floor(f*.95);float s=mod(fr,97.)*3.17;float l=dot(c,vec3(.33));vec3 gr=vec3(g(a,s),g(a,s+5.),g(a,s+9.))*.55+g(b,s+31.)*.75;
+ c+=gr*mix(.052,.030,l);
+ // a speck of dust now and then
+ for(int i=0;i<3;i++){float k=floor(T*2.6+float(i)*.37)+float(i)*41.;vec2 o=vec2(h(vec2(k,3.)),h(vec2(k,7.)))*R;float z=(1.+2.2*h(vec2(k,11.)))*step(.62,h(vec2(k,13.)));vec2 d=f-o;d.x*=.45+h(vec2(k,17.));if(z>.5)c+=(1.-smoothstep(z*.3,z,length(d)))*.30;}
+ c*=.985+.03*h(vec2(fr,5.));
+ gl_FragColor=vec4(c,1.);}`;
+const CV=document.createElement('canvas');CV.className='sky0';CV.setAttribute('aria-hidden','true');const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let gl,P1,P2,TX,FB,el=null,raf=0,t0=0,last=0,q=1,dead=false,lev=()=>0,lv=0,w=0,H=0,bw=0,bh=0;const M={x:0,y:0},m={x:0,y:0};
+const prog=f=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);const u={};return{p,u:k=>u[k]??=gl.getUniformLocation(p,k)}};
+const boot=()=>{gl=CV.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('no webgl');P1=prog(LIGHT);P2=prog(FILM);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);TX=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,TX);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);FB=gl.createFramebuffer()};
+// the light is soft so it's worked out small and scaled up, the grain is full size
+const size=()=>{if(!el||!gl)return;w=el.clientWidth;H=el.clientHeight;const d=Math.min(devicePixelRatio||1,1.5);CV.width=Math.round(w*d);CV.height=Math.round(H*d);bw=Math.max(2,Math.round(w*.5*q));bh=Math.max(2,Math.round(H*.5*q));gl.bindTexture(gl.TEXTURE_2D,TX);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,bw,bh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,TX,0)};
+const pass=(P,W,h,t,k)=>{gl.viewport(0,0,W,h);gl.useProgram(P.p);gl.uniform2f(P.u('R'),W,h);gl.uniform1f(P.u('T'),t);gl.uniform1f(P.u('K'),k);gl.uniform1f(P.u('L'),lv);gl.uniform2f(P.u('M'),m.x,m.y);gl.drawArrays(gl.TRIANGLES,0,3)};
+const draw=(t,k)=>{gl.bindTexture(gl.TEXTURE_2D,TX);gl.bindFramebuffer(gl.FRAMEBUFFER,FB);pass(P1,bw,bh,t,k);gl.bindFramebuffer(gl.FRAMEBUFFER,null);pass(P2,CV.width,CV.height,calm?0:t,k)};
+let fr=0,fa=0;const loop=ms=>{raf=requestAnimationFrame(loop);if(!el?.isConnected||document.hidden)return;if(el.getBoundingClientRect().bottom<=0){last=ms;return}const gap=ms-last,dt=Math.min(.05,gap/1000);last=ms;if(gap<200){fa+=gap;if(++fr>=50){if(fa/fr>26&&q>.55&&ms-t0>2500){q*=.75;size()}fr=fa=0}}lv+=(lev()-lv)*.14;m.x+=(M.x-m.x)*Math.min(1,dt*1.8);m.y+=(M.y-m.y)*Math.min(1,dt*1.8);const t=(ms-t0)/1000,k=1-(1-Math.min(1,t/2.4))**3;draw(t+20,k)};
+CV.addEventListener('webglcontextlost',e=>{e.preventDefault();dead=true;cancelAnimationFrame(raf);CV.remove()});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!w)return;M.x=e.clientX/innerWidth*2-1;M.y=1-e.clientY/innerHeight*2},{passive:true});
+window.Light={frame(t,k=1){cancelAnimationFrame(raf);draw(t,k)},off(){el=null;CV.remove();cancelAnimationFrame(raf);raf=0},mount(e,l){lev=l;el=e;if(dead)return;try{if(!gl)boot()}catch(x){dead=true;console.warn('light',x.message);return}e.prepend(CV);size();if(!t0)t0=last=performance.now();if(calm)draw(24,1);else if(!raf)raf=requestAnimationFrame(loop);new ResizeObserver(()=>{if(el&&(Math.abs(el.clientWidth-w)>1||Math.abs(el.clientHeight-H)>1)){size();if(calm)draw(24,1)}}).observe(e)}};
+})();
