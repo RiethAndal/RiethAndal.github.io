@@ -1,6 +1,6 @@
 // The little game that plays behind the soundtrack songs. Every scene is drawn here, pixel by pixel.
 {
-const G=window.Game={scenes:{shooter:'Alien shooter',shooter2:'Alien shooter, faster',drift:'Floating in space',boot:'It freezes and windows pop up',crazy:'Everything goes 3D',village:'Cosy town, daytime',rain:'Cosy town, rain',evening:'Cosy town, sunset',vnight:'Cosy town, night',room:'Cosy bedroom',title:'Castle',town:'Town',field:'Open world',night:'Night time',cave:'Cave',city:'City chase',boss:'Boss fight',snow:'Snowboarding',hall:'Horror, dark hallway',stalk:'Horror, something down the hall',dream:'Horror, the dream',closer:'Horror, it gets closer',hunt:'Horror, run',credits:'Credits'}};
+const G=window.Game={scenes:{k3ready:'3D Japan, standing in the street',k3run:'3D Japan, running',k3float:'3D Japan, floating on an umbrella',k3dusk:'3D Japan, sunset festival',k3crazy:'3D Japan goes crazy',shooter:'Alien shooter',shooter2:'Alien shooter, faster',drift:'Floating in space',boot:'It freezes and windows pop up',crazy:'Everything goes 3D',village:'Cosy town, daytime',rain:'Cosy town, rain',evening:'Cosy town, sunset',vnight:'Cosy town, night',room:'Cosy bedroom',title:'Castle',town:'Town',field:'Open world',night:'Night time',cave:'Cave',city:'City chase',boss:'Boss fight',snow:'Snowboarding',hall:'Horror, dark hallway',stalk:'Horror, something down the hall',dream:'Horror, the dream',closer:'Horror, it gets closer',hunt:'Horror, run',credits:'Credits'}};
 const rng=s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0)>>>0)/4294967296;
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -213,14 +213,17 @@ for(let i=0;i<34;i++){const y=hz+2+hsh(i)*(h-hz),x=(hsh(i+9)*w+t*(2+i%4)+w)%w,q=
 for(let i=0;i<30;i++){const y=h-((hsh(i+3)*h+t*(5+i%5*2))%h),x=(hsh(i+70)*w+Math.sin(t*.6+i)*7+w)%w;g.globalAlpha=.25+.3*hsh(i);px(g,i%4?'#c8c3cf':'#ffb45a',x,y)}g.globalAlpha=1};
 Object.assign(NEW,{hall:(g,w,h,L)=>horror(g,w,h,L,0),stalk:(g,w,h,L)=>horror(g,w,h,L,1),closer:(g,w,h,L)=>horror(g,w,h,L,2),hunt:(g,w,h,L)=>horror(g,w,h,L,3),dream});
 
+const W3={k3ready:['ready','drift'],k3run:['run','village'],k3float:['float','village'],k3dusk:['dusk','evening'],k3crazy:['crazy','crazy']};let wl=0;
+G.is3=s=>!!W3[s];G.load3=()=>{if(wl)return;wl=1;const s=document.createElement('script');s.src='world.js'+(document.querySelector('script[src^="game.js"]')?.src.match(/\?.*$/)?.[0]||'');s.onload=()=>window.World?.pre();document.head.append(s)};
+for(const k in W3)NEW[k]=(g,w,h,L)=>{if(!(window.World&&World.draw(g,w,h,W3[k][0],L,{go:T.go,dt:T.dt,calm:T.calm,real:T.dt>0}))){g.imageSmoothingEnabled=false;const b=W3[k][1];NEW[b](g,w,h,L)}};
 Object.assign(NEW,{shooter:(g,w,h,L)=>shooter(g,w,h,'shooter',L),shooter2:(g,w,h,L)=>shooter(g,w,h,'shooter2',L),drift:(g,w,h,L)=>shooter(g,w,h,'drift',L),boot,crazy,village:(g,w,h,L)=>town(g,w,h,'village',L),rain:(g,w,h,L)=>town(g,w,h,'rain',L),evening:(g,w,h,L)=>town(g,w,h,'evening',L),vnight:(g,w,h,L)=>town(g,w,h,'vnight',L),room});
 let sc0='',sc1='',wipe=1;
 G.reset=()=>{T.hp=1;T.shots=[]};
 // one frame. scene: which one, L: how loud the song is, go: is it playing, hp: how far through this part
-G.frame=(c,scene,L,dt,go,left=1,calm)=>{const cw=c.clientWidth,ch=c.clientHeight;if(!cw)return;const big=(wipe<.5?sc0:scene)==='crazy',h=big?(cw>ch?540:760):cw>ch?216:300,w=Math.round(h*cw/ch);c.style.imageRendering=big?'auto':'';if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');T.go=go;T.dt=calm?0:dt;T.calm=calm;T.hp=left;
+G.frame=(c,scene,L,dt,go,left=1,calm)=>{const cw=c.clientWidth,ch=c.clientHeight;if(!cw)return;const nw=wipe<.5?sc0:scene,d3=W3[nw]&&window.World?.ok(),big=nw==='crazy'||nw==='k3crazy'||d3,h=d3?Math.round(Math.min(ch*Math.min(devicePixelRatio||1,cw>ch?1.5:1.35),cw>ch?1080:1140)):big?(cw>ch?540:760):cw>ch?216:300,w=Math.round(h*cw/ch);c.style.imageRendering=big?'auto':'';if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');T.go=go;T.dt=calm?0:dt;T.calm=calm;T.hp=left;
 if(!calm){T.t+=dt*(go?1:.55);T.x+=dt*(go?46+L*46:16);T.z=(T.z||0)+dt*(go?1.7+L*1.9:.6);T.jump=Math.max(0,T.jump-dt*(scene==='snow'?.9:1.5));T.hp=left;if(scene==='snow'&&go&&T.jump<=0&&T.t-T.last>2.6){T.jump=1.1;T.last=T.t;T.spin=(T.t*10|0)%3-1||1}
 if(scene==='boss'&&T.t-T.last>(go?1.5-L*.5:3.4)){T.last=T.t;T.shots.push({x:w*(w>h?.62:.5)})}if(T.last>T.t)T.last=0;T.shots.forEach(o=>o.x-=dt*(go?105:50));T.shots=scene==='boss'?T.shots.filter(o=>o.x>-20):[]}
 if(!sc1)sc0=sc1=scene;if(scene!==sc1){sc0=sc1;sc1=scene;wipe=calm?1:0}
-if(wipe<1)wipe=Math.min(1,wipe+dt/.9);const old=wipe<.5;paint(g,w,h,old?sc0:sc1,L);
+if(wipe<1)wipe=Math.min(1,wipe+dt/.9);if(W3[scene])G.load3();const old=wipe<.5;paint(g,w,h,old?sc0:sc1,L);
 if(wipe<1){const k=Math.abs(wipe-.5)*2,R=k*Math.hypot(w,h)*.62,X=w*(w>h?.66:.5),Y=h*.62;g.fillStyle='#000';for(let y=0;y<h;y+=2){const q=R*R-(y-Y)**2,a=q>0?Math.sqrt(q):0;g.fillRect(0,y,Math.max(0,Math.round(X-a)),2);g.fillRect(Math.round(X+a),y,w,2)}}};
 }
