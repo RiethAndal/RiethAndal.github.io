@@ -215,3 +215,8 @@ footer{padding:0 var(--g) 40px;display:flex;flex-wrap:wrap;gap:6px 30px}footer a
 .ob.i{height:min(94cqh,calc(92cqw*1.385));aspect-ratio:400/554}.ig{position:relative;width:100%;height:100%;overflow:hidden;background:#111;--s:1}.ig iframe{position:absolute;left:0;top:0;width:400px;height:720px;border:0;background:#fff;transform-origin:0 0;transform:scale(var(--s))}.ig a{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-decoration:none;font-weight:700;color:#fff}.ig .ic{width:44px;height:44px}
 @media(max-width:1180px) and (min-width:801px){.rb [data-rl]{font-size:16px}.rb{gap:12px}}
 .ig a,.tik a{text-align:center}
+
+/* before and after when the original is on YouTube: both on screen, the one you hear is lit up */
+.ab.yt{height:auto;background:none;color:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 24px;align-items:center;overflow:visible}.ab.yt::before{display:none}.ab.yt .abw,.ab.yt .abp{position:static}.ab.yt .abp{background:var(--ink);color:var(--bg)}.yw{grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(12px,1.4vw,24px);height:min(50vh,520px)}.yv,.ya{position:relative;overflow:hidden;background:#000;transition:opacity .45s,filter .45s}.yv iframe,.yv>div{position:absolute;inset:0;width:100%;height:100%;border:0}.ya img{filter:brightness(.7)}.ab.yt .ya canvas{inset:auto 5% 8%;width:90%;height:38%}.ab.yt.after .yv,.ab.yt:not(.after) .ya{opacity:.35;filter:grayscale(1)}
+@media(max-width:800px){.ab.yt{margin:0;gap:14px 16px}.ab.yt .abp{width:60px}.yw{grid-template-columns:minmax(0,1fr);height:auto;gap:8px;margin:0 calc(var(--g)*-1)}.yv{aspect-ratio:16/9}.ya{height:150px}}
+.ya{color:#fff}
