@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio, rieth.</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<aside id="side">
+  <header><b>Studio</b><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button></header>
+  <nav id="tabs" aria-label="What to edit"><button data-tab="page">Page</button><button data-tab="songs">Songs</button><button data-tab="media">Media</button><button data-tab="links">Links</button></nav>
+  <div id="pan"></div>
+  <footer><p id="say" role="status">Opening your site</p><button id="save" class="p" disabled>Save to my site</button></footer>
+</aside>
+<main id="stage">
+  <div id="bar"><div class="seg" role="group" aria-label="What a click does"><button data-mode="edit" aria-pressed="true">Click to edit</button><button data-mode="use" aria-pressed="false">Try the page</button></div><div class="seg" role="group" aria-label="Screen size"><button data-size="pc" aria-pressed="true">Computer</button><button data-size="ph" aria-pressed="false">Phone</button></div><a href="../" target="_blank" rel="noopener">Open my site</a></div>
+  <div id="view"><iframe id="site" title="Your site"></iframe></div>
+  <section id="dock" hidden aria-label="Which part of the song plays"></section>
+</main>
+<button id="flip">See my page</button>
+<dialog id="lib"></dialog>
+<script src="fields.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

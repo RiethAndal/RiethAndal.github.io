@@ -184,7 +184,7 @@ footer{padding:0 var(--g) 40px;display:flex;flex-wrap:wrap;gap:6px 30px}footer a
 .pair>.bf{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px clamp(24px,4vw,72px);align-items:start}.bf .d{margin-top:.4em}.bf .mq{margin-top:clamp(9px,.8vw,14px)}
 @media(max-width:800px){.lead{grid-template-columns:minmax(0,1fr);gap:18px}.pair>.bf{grid-template-columns:minmax(0,1fr)}}
 /* TV Off on a phone: the video stays put and every comment scrolls under it */
-@media(max-width:800px){.tv{height:auto;padding-bottom:9vh}.tv .pin{position:static;height:auto;display:block;padding-top:28px;padding-bottom:0}.tv .vid{position:sticky;top:var(--top);z-index:3}.tv .side{display:flex;flex-direction:column;margin:0 var(--g)}.tv .cw{display:block;height:calc(100svh - var(--top) - 56.25vw - var(--bar) + 110svh)}.tv .chat,.tq+.cw .chat{position:sticky;inset:auto;top:calc(var(--top) + 56.25vw);height:calc(100svh - var(--top) - 56.25vw - var(--bar));overflow:hidden}.chat li{grid-template-columns:40px minmax(0,1fr);padding-top:18px}.chat p{font-size:18px;line-height:1.3}.chat .t{font-size:24px;padding-top:26px}.chat .fc{width:40px;height:40px}.tq{order:2;padding:0;margin-top:28px}.tq p{font-size:18px;line-height:1.32}.tq .by{font-size:16px;margin-top:10px}.tq .fc{width:34px;height:34px}}
+@media(max-width:800px){.tv{height:auto;padding-bottom:9vh}.tv .pin{position:static;height:auto;display:block;padding-top:28px;padding-bottom:0}.tv .vid{position:sticky;top:var(--top);z-index:3}.tv .side{display:flex;flex-direction:column;margin:0 var(--g)}.tv .cw{display:block;height:calc(100svh - var(--top) - 56.25vw + 110svh)}.tv .chat,.tq+.cw .chat{position:sticky;inset:auto;top:calc(var(--top) + 56.25vw);height:calc(100svh - var(--top) - 56.25vw - var(--bar));overflow:hidden}.chat li{grid-template-columns:40px minmax(0,1fr);padding-top:18px}.chat p{font-size:18px;line-height:1.3}.chat .t{font-size:24px;padding-top:26px}.chat .fc{width:40px;height:40px}.tq{order:2;padding:0;margin-top:28px}.tq p{font-size:18px;line-height:1.32}.tq .by{font-size:16px;margin-top:10px}.tq .fc{width:34px;height:34px}}
 .chat .t button{letter-spacing:inherit;font-weight:inherit;text-align:left;min-height:32px}.chat .t span{display:none}
 @media(max-width:800px){.tv .line{display:none}.chat .t span{display:inline;opacity:.6}}
 .ab canvas{object-fit:fill}
@@ -258,3 +258,19 @@ footer{padding:0 var(--g) 40px;display:flex;flex-wrap:wrap;gap:6px 30px}footer a
 .hv .ob{transform:translate(-50%,-50%) translateX(calc(var(--d,0)*100cqw)) rotate(calc(var(--d,0)*5deg))}.hv .ob.p{height:calc(100cqh + 62px);top:calc(50% + 31px);max-width:100cqw}
 .hv .stage{margin-top:12px}.hv .st li:first-child .sx p{display:none}.hv .st li .nums{margin:0;display:block}.hv .st li .nums div{display:flex;gap:.4em;align-items:baseline}.hv .st li:first-child .nums div:first-child{display:none}.hv .nums dt,.hv .nums dd{font-size:17px;letter-spacing:-.01em;margin:0;line-height:1.35}.hv .nums dt{font-weight:700}}
 @media(max-width:800px) and (max-height:700px){.slide:has(.ex):has(.kept) .ob.q{padding-top:12px}.slide:has(.ex):has(.kept) .ob.q .big{font-size:17px}.slide:has(.ex):has(.kept) .ob.q .by{margin-top:7px;font-size:15px}}
+
+/* his own photos */
+[hidden]{display:none!important}.pho{padding-top:14vh;padding-bottom:14vh}.pho h2{margin-bottom:clamp(24px,4vh,48px)}.pho>div{columns:3 280px;column-gap:clamp(10px,1.2vw,22px)}.pho figure{margin:0 0 clamp(10px,1.2vw,22px);break-inside:avoid}.pho img{display:block;width:100%;height:auto}.pho figcaption{padding-top:8px;font-size:17px;font-weight:500}
+
+/* before and after inside a story */
+.slide .ob.bth{opacity:1;cursor:auto;width:min(94cqw,98cqh)}.ob.bth>*{pointer-events:auto!important}.slide .ob.v.bth{top:28.5cqh}.slide .ob.w.bth{top:78.5cqh;height:41cqh}.ob.w.bth .aft{height:100%}.ob.w.bth .aft>img{height:100%;object-fit:cover}
+.slide .ob{transition-property:transform,opacity,width,top,filter!important}.slide.af .ob.v.bth,.slide.bf .ob.w.bth{opacity:.35;filter:grayscale(1)}.vsw button{display:inline-flex;align-items:center;justify-content:center;gap:9px}.vsw .ic{width:15px;height:15px}
+.snd{display:none}
+/* phones: tap for the next page, swipe for the next story */
+@media(max-width:800px){#releases{height:100svh}#releases .rp{position:relative;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#releases .rs{perspective:1100px;overflow:hidden}.rk{transform-style:preserve-3d}.rk .slide{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#rs .seg .on::after{transform:scaleX(1);transition:transform .5s cubic-bezier(.2,.8,.2,1)}#rs .aft{pointer-events:none!important}#rs .aft .pb{display:none}
+.bts{position:relative}.snd{display:grid;place-items:center;position:absolute;right:10px;bottom:10px;width:48px;height:48px;border-radius:50%;background:#000c;color:#fff}.snd .ic{width:22px;height:22px}
+.slide .ob.v.bth{width:min(100cqw,98cqh);top:min(28.2cqw,27.6cqh)}.slide .ob.w.bth{width:min(100cqw,98cqh);top:auto;bottom:0;height:calc(100cqh - min(56.4cqw,55.2cqh) - 8px);transform:translate(-50%,0)}}
+/* the edges of a video still turn the page, YouTube would keep those taps */
+.tp{display:none}
+@media(max-width:800px){#rs .ob.v .tp{display:block;position:absolute;top:0;left:0;width:24%;height:100%;z-index:3}#rs .ob.v.run .tp{height:74%}#rs .ob.v .tp+.tp{left:auto;right:0}}

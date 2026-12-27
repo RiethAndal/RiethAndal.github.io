@@ -1,0 +1,40 @@
+// What can be edited, in plain words. [path, label, kind]
+// kinds: text (default) long number tick color pic vid aud yt track ic sc url
+const LISTS={
+photos:{n:'Your photos',one:o=>[o.x||'Photo',''],f:[['img','Photo','pic'],['x','A line under it, if you want one']],blank:{img:'',x:''}},
+reviews:{n:'Reviews',one:o=>[o.n,o.x],f:[['n','Name'],['w','Where they are from'],['x','What they said','long'],['img','Their picture','pic']],blank:{n:'name',w:'',x:'Paste a real review here',img:'',big:false}},
+proud:{n:'Achievements',one:o=>[o.n,o.x],f:[['n','The big word or number'],['ic','Medal','ic'],['x','What it is','long'],['u','Link. #heart or #tvoff jumps to a part of the page','url']],blank:{n:'100K',x:'views on',u:'',ic:'star'}},
+uses:{n:"What it's for",one:o=>[o.n,o.x],f:[['n','Title'],['x','Text','long'],['q','A quote','long'],['qn','Who said it']],blank:{n:'New one',x:'',q:'',qn:''}},
+more:{n:'Smaller videos',one:o=>[o.n,o.d],f:[['n','Name'],['d','Small line'],['y','YouTube link','yt'],['mp4','Or a video file of your own','vid'],['img','Picture before it plays','pic']],blank:{n:'New video',d:'',y:'',mp4:'',img:''}},
+ba:{n:'Before and after',one:o=>[o.n,o.x],f:[['n','Song name'],['track','Your version','track'],['au','The original recording','aud'],['y','Or a YouTube link of the original','yt'],['m0','To line them up: a moment in the YouTube video, in seconds','number'],['m1','The same moment in your version, in seconds','number'],['sp','Speed of yours next to the original, 1 is the same','number'],['s','Start the video at (seconds)','number'],['e','Loop back after (seconds)','number'],['x','What you changed','long'],['q','Review','long'],['qn','Who said it'],['qi','Their picture','pic']],blank:{n:'New one',au:'',aw:[],bu:'',bw:[],y:'',y2:'',s:0,track:'heart',x:'',q:'',qn:'',qi:''}},
+'maj.parts':{n:'Parts of the song',one:o=>[o.n,mmss(o.at)],f:[['n','Name'],['at','Starts at (seconds)','number'],['k','0 is Dark Souls, 1 is God of War, 0.5 is both','number']],blank:{n:'New part',at:0,k:.5}},
+cats:{n:'Song categories',one:o=>[o.name,o.k?'Second row':'First row'],f:[['name','Name'],['k','Put it in the second row, with the games and films','tick']],blank:{id:'',name:'New category',k:false}},
+steps:{n:'How ordering works',one:o=>[o.n,o.x],f:[['n','Step'],['x','Text','long']],blank:{n:'New step',x:''}},
+services:{n:'Prices',one:o=>[o.w,o.p],f:[['w','What they get'],['p','Price'],['u','Fiverr link','url']],blank:{t:'',w:'something new',p:'From $',u:''}},
+links:{n:'Links at the bottom',one:o=>[o.t,o.u],f:[['t','Name'],['u','Link','url']],blank:{t:'New link',u:'https://'}},
+credits:{n:'Photo credits',one:o=>[o.t,o.a+', '+o.l],f:[['t','Photo'],['a','Who took it'],['l','Licence'],['u','Link','url']],blank:{t:'',a:'',l:'',u:'https://'}},
+'groups.0.l':{n:'Links in Masterpieces',one:o=>[o.n,o.u],f:[['n','Name'],['u','Jumps to','url']],blank:{n:'',u:'#'}}};
+const COM={n:'Comments',one:o=>[o.n,o.x],f:[['n','Name'],['x','What they said','long'],['l','Likes','number'],['img','Their picture','pic']],blank:{n:'@name',x:'Paste a real comment here',l:0,img:''}};
+const PART={n:'Parts',one:o=>[o.n,mmss(o.at)],f:[['n','What this part is'],['at','Starts at (seconds)','number'],['sc','What plays behind it','sc']],blank:{n:'New part',at:0,sc:'drift'}};
+const story=(k,n)=>[k,n,[[k+'.t','Title'],[k+'.track','Your track','track'],[k+'.y',k==='dance'?'YouTube link of the original':'YouTube link of the release','yt'],[k+'.bts','How you made it, a video file','vid'],[k+'.img','Picture before that video plays','pic'],[k+'.st.0.n','Step 1'],[k+'.st.0.x','Step 1 text','long'],[k+'.st.1.n','Step 2'],[k+'.st.1.x','Step 2 text','long'],[k+'.st.2.n','Step 3'],[k+'.st.2.x','Step 3 text','long'],[k+'.ig','Instagram reel link','ig'],[k+'.dq','Big quote','long'],[k+'.dn','Where the big quote is from'],[k+'.q','What they said','long'],[k+'.qn','Who said it'],[k+'.qi','Their picture','pic'],[k+'.sw','Name on the switch button'],...(k==='dance'?[['m0','To run both together: a moment in the original, in seconds'],['m1','The same moment in your version, in seconds'],['sp','Speed of yours next to the original, 1 is the same'],['s','Start the original at (seconds)'],['e','Loop back after (seconds)']].map(([f,n])=>[k+'.'+f,n,'number']):[])]];
+// the page, from top to bottom: [id on the page, name, [[heading, fields]], lists]
+const PAGE=[
+['top','First screen',[['',[['word','Your name'],['tag','The line under it'],['intro','Who you are','long'],['title','Name in the browser tab']]]],[]],
+['about','About you',[['',[['about.t','Title'],['about.p.0','First part','long'],['about.p.1','Second part','long'],['about.p.2','Third part','long']]]],[]],
+['photos','Photos',[['',[['photosT','Title']]]],['photos']],
+['masterpieces','Masterpieces heading',[['',[['groups.0.n','Title'],['groups.0.d','Line under it']]]],['groups.0.l']],
+['tvoff','TV Off',[['',[['tv.t','Title'],['tv.d','The story','long'],['tv.track','Your track','track'],['tv.y','YouTube link','yt'],['tv.s','Start the video at (seconds)','number'],['tv.q','Quote','long'],['tv.qn','Who said it'],['tv.qi','Their picture','pic']]],['Moments in the video',[0,1,2].flatMap(i=>[[`tv.moments.${i}.n`,['First','Second','Third'][i]+' moment'],[`tv.moments.${i}.t`,'Time people see'],[`tv.moments.${i}.at`,'That time in seconds','number']])]],['tv.moments.0.c','tv.moments.1.c','tv.moments.2.c']],
+['majula','Dark Souls II vs God of War',[['',[['maj.t','Title'],['maj.d','The story','long'],['maj.track','Your track','track'],['maj.b1','Dark Souls background','pic'],['maj.b2','God of War background','pic'],['maj.q','Quote','long'],['maj.qn','Who said it'],['maj.qi','Their picture','pic']]]],['maj.parts']],
+['legends','Legends Never Die',[['',[['leg.t','Title'],['leg.n','Small title'],['leg.d','The story','long'],['leg.track','Your track','track'],['leg.b','Background','pic'],['leg.q','Quote','long'],['leg.qn','Who said it']]]],[]],
+['releases','Stories',[['',[['groups.1.n','Title']]],...['heart','grav','dance'].map(k=>[k,story(k)[2]])],[]],
+['trailer','Trailer',[['',[['trailer.t','Title'],['trailer.n','Small title'],['trailer.d','The story','long'],['trailer.y','YouTube link','yt'],['trailer.track','Your track','track'],['trailer.q','Quote','long'],['trailer.qn','Who said it'],['trailer.qi','Their picture','pic']]]],[]],
+['before','Before and after',[['',[['baT','Title']]]],['ba']],
+['games','Game music',[['',[['ost.nav','Name in the menu'],['ost.t','Title'],['ost.d','Text','long'],['ost.cta','Button']]],...[0,1,2].map(i=>['ost.songs.'+i,[[`ost.songs.${i}.n`,'Name'],[`ost.songs.${i}.track`,'Your track','track'],[`ost.songs.${i}.d`,'Line under it','long'],[`ost.songs.${i}.y`,'YouTube gameplay behind it, if you want some','yt'],[`ost.songs.${i}.s`,'Start the gameplay at (seconds)','number'],[`ost.songs.${i}.yc`,'Credit for the gameplay']]])],['ost.songs.0.parts','ost.songs.1.parts','ost.songs.2.parts']],
+['videos','Videos',[['',[['moreT','Title']]],['heav',[['heav.t','Title'],['heav.n','Small title'],['heav.track','Your track','track'],['heav.tt','TikTok link','tt'],['heav.y','YouTube link','yt'],['heav.st.0.n','Step 1'],['heav.st.0.x','Step 1 text','long'],['heav.nums.0.n','First number'],['heav.nums.0.x','What it is'],['heav.nums.1.n','Second number'],['heav.nums.1.x','What it is'],['heav.st.1.n','Step 2'],['heav.st.1.x','Step 2 text','long'],['heav.nums.2.n','Third number'],['heav.nums.2.x','What it is']]]],['more']],
+['songs','Songs',[['',[['allT','Title'],['alsoT','Heading for songs with no audio yet']]]],['cats']],
+['uses',"What it's for",[['',[['usesT','Title']]]],['uses']],
+['reviews','Reviews',[['',[['rev','Title']]]],['reviews']],
+['proud','Achievements',[['',[['proudT','Title']]]],['proud']],
+['order','Order',[['',[['fiverr','Your Fiverr link','url'],['msg','The message people copy','long']]],['What people pick from',[0,1,2,3,4,5].map(i=>['forWhat.'+i,'Choice '+(i+1)])]],['steps','services']],
+['foot','Bottom of the page',[],['links','credits']]];
+const mmss=t=>Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0');
