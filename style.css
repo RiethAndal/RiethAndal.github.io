@@ -331,4 +331,5 @@ html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root
 .hero.full{position:fixed;inset:0;height:100vh;height:100dvh;min-height:0;z-index:60}.hero.full:focus{outline:none}.tagl{transition:opacity .45s,visibility .45s}.hero.show .tagl{opacity:0;visibility:hidden}.hero.home .tagl{transition-delay:.45s}
 .hero.show{cursor:none}.hero.show.ui{cursor:auto}.hero.show .fui{display:block;opacity:0;transition:opacity .35s}.hero.show.ui .fui{opacity:1}.hero.show:not(.ui) .fui button{pointer-events:none}.hero .dot .ic{transition:opacity .3s}.hero.show .dot .ic{opacity:0}.hero.show .dot:hover{transform:none}
 /* her words get the space to themselves */
-.slide .ob.q.up~.ob{opacity:0;visibility:hidden}
+.slide .ob.q.up~.ob:not(.up){opacity:0;visibility:hidden}
+@media(max-width:800px){.slide .ob.q>*{zoom:var(--qz,1)}}

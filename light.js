@@ -38,29 +38,30 @@ void main(){
  float y=gl_FragCoord.y/R.y;c*=mix(mix(1.,.45,smoothstep(.86,1.,y)),1.,FX.w)*mix(mix(.62,1.,FX.w),1.,smoothstep(-.05,mix(.30,.46,tall),y));
  gl_FragColor=vec4(sqrt(c/(1.+c*.75)),1.);}`;
 const FILM=HEAD+`
-uniform sampler2D B;uniform vec3 D[12];uniform vec4 P[12],Q[12];uniform vec4 CA,LG;
+uniform sampler2D B;uniform vec3 D[18];uniform vec4 P[18],Q[18];uniform float U[18];uniform vec4 CA,LG;
 // the circles are clear glass with a colour running through them. Going from the front one to the back one, each adds its
 // colour and then bends where we look next, so you see the light and the other circles through it, squeezed at the edge
-float TW=0.;vec3 look(vec2 p,float k){float tc=cos(TW),ts=sin(TW);vec3 o=vec3(0.);float tr=1.;
- for(int i=0;i<12;i++){vec3 d=D[i];if(d.z<1.)continue;vec2 v=(p-d.xy)/d.z;float r=length(v);if(r>=1.)continue;
-  float a=1.-smoothstep(1.-1.6/d.z,1.,r),rim=smoothstep(.76,1.,r);rim*=rim;
-  vec2 lv=vec2(v.x*tc+v.y*ts,-v.x*ts+v.y*tc);float g=smoothstep(-.95,.95,dot(lv,vec2(sin(Q[i].w),cos(Q[i].w))));
-  vec3 c=mix(P[i].rgb,Q[i].rgb,g);float op=P[i].a*mix(1.,.34,g);
+vec3 look(vec2 p,float k){vec3 o=vec3(0.),sc=vec3(0.),sl=vec3(0.);float tr=1.,sw=0.,sa=0.,K=CA.z;vec2 p0=p;
+ for(int i=0;i<18;i++){vec3 d=D[i];if(d.z<1.)continue;vec2 pp=mix(p,p0,K),v=(pp-d.xy)/d.z;float r=length(v);if(r>=1.)continue;
+  float a=(1.-smoothstep(1.-1.6/d.z,1.,r))*U[i],rim=smoothstep(.76,1.,r);rim*=rim;
+  float g=smoothstep(-.95,.95,dot(v,vec2(sin(Q[i].w),cos(Q[i].w))));
+  vec3 c=mix(P[i].rgb,Q[i].rgb,g);float op=P[i].a/max(U[i],.001)*mix(1.,mix(.34,.72,K),g);
   // reflections: what's opposite shows faintly in the edge, a wide soft sheen, and a thin line where the light hits
-  vec3 rf=texture2D(B,clamp((d.xy-v*d.z*2.2)/R,.02,.98)).rgb;vec2 l=normalize(vec2(.55,.83)+M*.35);float q=dot(lv,l);
-  float sh=smoothstep(-.1,1.1,q)*smoothstep(30.,140.,d.z);
-  float ln=smoothstep(1.-5./(d.z+20.),1.-1.5/d.z,r)*(pow(max(q,0.),3.)*.50+pow(max(-q,0.),6.)*.16);
-  o+=tr*a*(c*op+rf*rim*.30+vec3(.92,.97,1.)*(sh*.055+ln));tr*=1.-a*op;
-  p=mix(p,d.xy+v*d.z*(.94-k*rim),a);}
- return o+tr*texture2D(B,clamp(p/R,0.,1.)).rgb;}
+  vec3 rf=texture2D(B,clamp((d.xy-v*d.z*2.2)/R,.02,.98)).rgb;vec2 l=normalize(vec2(.55,.83)+M*.35);float q=dot(v,l);
+  float sh=smoothstep(-.1,1.1,q)*smoothstep(30.,140.,d.z)*(1.-K);
+  float ln=smoothstep(1.-5./(d.z+20.),1.-1.5/d.z,r)*mix(pow(max(q,0.),3.)*.50+pow(max(-q,0.),6.)*.16,.17,K);
+  vec3 li=rf*rim*.30+vec3(.92,.97,1.)*(sh*.055+ln);
+  o+=tr*a*(c*op+li);sc+=a*op*c;sw+=a*op;sa+=a;sl+=a*li;tr*=1.-a*op;
+  p+=a*(d.xy+v*d.z*(.94-k*rim)-pp)*mix(1.,.45,K);}
+ vec3 bg=texture2D(B,clamp(p/R,0.,1.)).rgb;if(K<=0.)return o+tr*bg;
+ // where the glass overlaps in the kaleidoscope it glows a little, the same from every side
+ return mix(o+tr*bg,mix(sc/max(sw,.001)*(1.+.30*min(2.,max(0.,sa-1.))),bg,tr)+sl*.85,K);}
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float g(vec2 f,float s){return h(f+s)+h(f+s+17.3)-1.;}
 // the colours only split at the edge of a circle, so everywhere else looking once is enough. That keeps phones quick
-bool edge(vec2 p){for(int i=0;i<12;i++){vec3 d=D[i];if(d.z<1.)continue;float r=length(p-d.xy)/d.z;if(r>.74&&r<1.)return true;}return false;}
+bool edge(vec2 p){for(int i=0;i<18;i++){vec3 d=D[i];if(d.z<1.)continue;float r=length(p-d.xy)/d.z;if(r>.74&&r<1.)return true;}return false;}
 vec3 see(vec2 e){vec3 c=look(e,.56);if(edge(e)){c.r=look(e,.50-CA.w).r;c.b=look(e,.62+CA.w).b;}return c;}
-// six mirrors, slowly turning
-vec2 mir(vec2 f){vec2 c=.5*R,p=f-c;float g=1.0471976,t=atan(p.y,p.x)-CA.y;t=abs(mod(t+g*.5,g)-g*.5)+LG.w;return c+length(p)*vec2(cos(t),sin(t));}
-void main(){float fr=floor(T*13.);vec2 weave=vec2(h(vec2(fr,1.))-.5,h(vec2(fr,2.))-.5)*1.4*step(.01,T)*(1.-FX.w);vec2 f=gl_FragCoord.xy+weave;vec2 e=CA.x==0.?f:.5*R+(f-.5*R)/CA.x;vec3 c=vec3(0.);if(CA.z<1.)c=see(e);if(CA.z>0.){TW=LG.w;c=mix(c,see(mir(e)),CA.z);}if(LG.z>0.){vec2 u=max(abs(f-.5*R)-LG.xy*.85,0.)/(LG.y*1.1);c*=1.-LG.z*exp(-dot(u,u));}
+void main(){float fr=floor(T*13.);vec2 weave=vec2(h(vec2(fr,1.))-.5,h(vec2(fr,2.))-.5)*1.4*step(.01,T)*(1.-FX.w);vec2 f=gl_FragCoord.xy+weave;vec2 e=CA.x==0.?f:.5*R+(f-.5*R)/CA.x;vec3 c=see(e);if(LG.z>0.){vec2 u=max(abs(f-.5*R)-LG.xy*.85,0.)/(LG.y*1.1);c*=1.-LG.z*exp(-dot(u,u));}
  // grain, bigger clumps plus a fine one, a little different in each colour like real film
  vec2 a=floor(f/1.6),b=floor(f*.95);float s=mod(fr,97.)*3.17;float l=dot(c,vec3(.33));vec3 gr=vec3(g(a,s),g(a,s+5.),g(a,s+9.))*.55+g(b,s+31.)*.75;
  c+=gr*mix(.052,.030,l);
@@ -74,8 +75,8 @@ const prog=f=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS]
 const boot=()=>{gl=CV.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('no webgl');P1=prog(LIGHT);P2=prog(FILM);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);TX=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,TX);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);FB=gl.createFramebuffer()};
 // the light is soft so it's worked out small and scaled up, the grain is full size
 const size=()=>{if(!el||!gl)return;w=el.clientWidth;H=el.clientHeight;const d=Math.min(devicePixelRatio||1,1.75,Math.sqrt(2.3e6/(w*H||1)))*Math.max(.6,q);CV.width=Math.round(w*d);CV.height=Math.round(H*d);bw=Math.max(2,Math.round(w*.5*q));bh=Math.max(2,Math.round(H*.5*q));gl.bindTexture(gl.TEXTURE_2D,TX);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,bw,bh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,TX,0)};
-const DD=new Float32Array(36),DP=new Float32Array(48),DQ=new Float32Array(48);
-const pass=(P,W,h,t,k)=>{gl.viewport(0,0,W,h);gl.useProgram(P.p);gl.uniform2f(P.u('R'),W,h);gl.uniform1f(P.u('T'),t);gl.uniform1f(P.u('K'),k);gl.uniform1f(P.u('L'),lv);gl.uniform2f(P.u('M'),m.x,m.y);const X=window.Hero?.fx;gl.uniform4f(P.u('FX'),X?X.beam*X.z:0,X?X.gain:0,X?X.warm*X.z:0,X?X.z:0);if(P===P2){const s=CV.width/(el?.clientWidth||w),L=window.Hero?.discs?.()||[];DD.fill(0);L.slice(0,12).forEach((b,i)=>{DD.set([b.x*s,CV.height-b.y*s,b.r*s],i*3);DP.set(b.a,i*4);DQ.set(b.b,i*4)});gl.uniform3fv(P.u('D'),DD);gl.uniform4fv(P.u('P'),DP);gl.uniform4fv(P.u('Q'),DQ);gl.uniform4f(P.u('CA'),X?X.zoom:0,X?X.rot:0,X?X.mir:0,X?X.split*X.z:0);gl.uniform4f(P.u('LG'),X?X.hw*s:1,X?X.hh*s:1,X?X.z*.40:0,X?X.base||0:0)}gl.drawArrays(gl.TRIANGLES,0,3)};
+const DD=new Float32Array(54),DP=new Float32Array(72),DQ=new Float32Array(72),DU=new Float32Array(18);
+const pass=(P,W,h,t,k)=>{gl.viewport(0,0,W,h);gl.useProgram(P.p);gl.uniform2f(P.u('R'),W,h);gl.uniform1f(P.u('T'),t);gl.uniform1f(P.u('K'),k);gl.uniform1f(P.u('L'),lv);gl.uniform2f(P.u('M'),m.x,m.y);const X=window.Hero?.fx;gl.uniform4f(P.u('FX'),X?X.beam*X.z:0,X?X.gain:0,X?X.warm*X.z:0,X?X.z:0);if(P===P2){const s=CV.width/(el?.clientWidth||w),L=window.Hero?.discs?.()||[];DD.fill(0);L.slice(0,18).forEach((b,i)=>{DD.set([b.x*s,CV.height-b.y*s,b.r*s],i*3);DP.set(b.a,i*4);DQ.set(b.b,i*4);DU[i]=b.al??1});gl.uniform3fv(P.u('D'),DD);gl.uniform4fv(P.u('P'),DP);gl.uniform4fv(P.u('Q'),DQ);gl.uniform1fv(P.u('U'),DU);gl.uniform4f(P.u('CA'),X?X.zoom:0,X?X.spin:0,X?X.kal:0,X?X.split*X.z:0);gl.uniform4f(P.u('LG'),X?X.hw*s:1,X?X.hh*s:1,X?X.z*.40:0,X?X.base||0:0)}gl.drawArrays(gl.TRIANGLES,0,3)};
 const draw=(t,k)=>{gl.bindTexture(gl.TEXTURE_2D,TX);gl.bindFramebuffer(gl.FRAMEBUFFER,FB);pass(P1,bw,bh,t,k);gl.bindFramebuffer(gl.FRAMEBUFFER,null);pass(P2,CV.width,CV.height,calm?0:t,k)};
 let fr=0,fa=0;const loop=ms=>{raf=requestAnimationFrame(loop);if(!el?.isConnected||document.hidden)return;if(el.getBoundingClientRect().bottom<=0){last=ms;return}const gap=ms-last,dt=Math.min(.05,gap/1000);last=ms;if(gap<200){fa+=gap;if(++fr>=(window.Hero?.fx?24:50)){if(fa/fr>(window.Hero?.fx?20:26)&&q>.5&&ms-t0>2500){q*=.75;size()}fr=fa=0}}lv+=(lev()-lv)*.14;m.x+=(M.x-m.x)*Math.min(1,dt*1.8);m.y+=(M.y-m.y)*Math.min(1,dt*1.8);const t=(ms-t0)/1000,k=1-(1-Math.min(1,t/2.4))**3;draw(t+20,k)};
 CV.addEventListener('webglcontextlost',e=>{e.preventDefault();dead=true;cancelAnimationFrame(raf);CV.remove();el?.classList.remove('glass')});
