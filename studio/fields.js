@@ -2,7 +2,7 @@
 // kinds: text (default) long number tick color pic vid aud yt track ic sc url
 const LISTS={
 photos:{n:'Your photos',one:o=>[o.x||'Photo',''],f:[['img','Photo','pic'],['x','A line under it, if you want one']],blank:{img:'',x:''}},
-reviews:{n:'Reviews',one:o=>[o.n,o.x],f:[['n','Name'],['w','Where they are from'],['x','What they said','long'],['st','Stars they gave, like 5 or 4.7'],['img','Their picture','pic']],blank:{n:'name',w:'',x:'Paste a real review here',st:'',img:'',big:false}},
+reviews:{n:'Reviews',one:o=>[o.n,o.x],f:[['n','Name'],['w','Where they are from'],['x','What they said','long'],['st','Stars they gave, like 5 or 4.7'],['m','Put it in the middle row with the long ones','tick'],['img','Their picture','pic']],blank:{n:'name',w:'',x:'Paste a real review here',st:'',img:'',big:false}},
 proud:{n:'Achievements',one:o=>[o.n,o.x],f:[['n','The big word or number'],['ic','Medal','ic'],['x','What it is','long'],['u','Link. #heart or #tvoff jumps to a part of the page','url']],blank:{n:'100K',x:'views on',u:'',ic:'star'}},
 uses:{n:"What it's for",one:o=>[o.n,o.x],f:[['n','Title'],['x','Text','long'],['q','A quote','long'],['qn','Who said it']],blank:{n:'New one',x:'',q:'',qn:''}},
 more:{n:'Smaller videos',one:o=>[o.n,o.d],f:[['n','Name'],['d','Small line'],['y','YouTube link','yt'],['mp4','Or a video file of your own','vid'],['img','Picture before it plays','pic']],blank:{n:'New video',d:'',y:'',mp4:'',img:''}},
