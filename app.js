@@ -148,7 +148,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 // the play button on the first screen: my song, full screen, and the whole page dances to it
 let HV=false,hvT=0,hvS=null,hvE=0;const hsong=()=>S.C.tracks.find(t=>t.id===S.C.hs&&t.au);
 // the browser only says where a song is every so often, so count along in between
-const clock={c:-1,n:0,v:0};const songT=()=>{const a=au(),n=performance.now(),c=a.currentTime;if(a.paused||a.readyState<3){clock.v=c;clock.n=n;return c}let v=clock.v+(n-clock.n)/1000;if(Math.abs(v-c)>.09)v=c;else v+=(c-v)*.06;clock.v=v;clock.n=n;return v};
+const clock={c:-1,n:0,v:0};const songT=()=>{const a=au(),n=performance.now(),c=a.currentTime;if(a.paused||a.readyState<3){clock.v=c;clock.n=n;return c}let v=clock.v+(n-clock.n)/1000;if(Math.abs(v-c)>.25)v=c;else v+=(c-v)*.04;clock.v=v;clock.n=n;return v};
 const hvWake=()=>{const e=$('.hero');if(!HV||!e)return;e.classList.add('ui');clearTimeout(hvT);hvT=setTimeout(()=>{if(playing()&&!e.querySelector('.fui :focus-visible'))e.classList.remove('ui')},2200)};
 const showGo=()=>{const t=hsong();if(!t||calm||!window.Hero?.show||!window.Show||S.noshow){t&&!playing()?start(t):toggle(null);return}if(HV){toggle(t);return}if(playing()){stop();return}
 clearTimeout(hvE);const e=$('.hero'),H=document.documentElement;HV=true;hvS=document.createElement('div');hvS.style.height=e.offsetHeight+'px';e.before(hvS);H.classList.add('gfull');e.classList.add('full','show');H.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{});if(cur===t)au().currentTime=0;clock.v=0;clock.n=performance.now();start(t);e.tabIndex=-1;e.focus({preventScroll:true});
