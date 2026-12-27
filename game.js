@@ -220,7 +220,7 @@ Object.assign(NEW,{shooter:(g,w,h,L)=>shooter(g,w,h,'shooter',L),shooter2:(g,w,h
 let sc0='',sc1='',wipe=1;
 G.reset=()=>{T.hp=1;T.shots=[]};
 // one frame. scene: which one, L: how loud the song is, go: is it playing, hp: how far through this part
-G.frame=(c,scene,L,dt,go,left=1,calm)=>{const cw=c.clientWidth,ch=c.clientHeight;if(!cw)return;const nw=wipe<.5?sc0:scene,d3=W3[nw]&&window.World?.ok(),big=nw==='crazy'||nw==='k3crazy'||d3,h=d3?Math.round(Math.min(ch*Math.min(devicePixelRatio||1,cw>ch?1.5:1.35),cw>ch?1080:1140)):big?(cw>ch?540:760):cw>ch?216:300,w=Math.round(h*cw/ch);c.style.imageRendering=big?'auto':'';if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');T.go=go;T.dt=calm?0:dt;T.calm=calm;T.hp=left;
+G.frame=(c,scene,L,dt,go,left=1,calm)=>{const cw=c.clientWidth,ch=c.clientHeight;if(!cw)return;const nw=wipe<.5?sc0:scene,d3=W3[nw]&&window.World?.ok(),big=!d3&&(nw==='crazy'||nw==='k3crazy'),h=d3?(cw>ch?324:400):big?(cw>ch?540:760):cw>ch?216:300,w=Math.round(h*cw/ch);c.style.imageRendering=big?'auto':'';if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');T.go=go;T.dt=calm?0:dt;T.calm=calm;T.hp=left;
 if(!calm){T.t+=dt*(go?1:.55);T.x+=dt*(go?46+L*46:16);T.z=(T.z||0)+dt*(go?1.7+L*1.9:.6);T.jump=Math.max(0,T.jump-dt*(scene==='snow'?.9:1.5));T.hp=left;if(scene==='snow'&&go&&T.jump<=0&&T.t-T.last>2.6){T.jump=1.1;T.last=T.t;T.spin=(T.t*10|0)%3-1||1}
 if(scene==='boss'&&T.t-T.last>(go?1.5-L*.5:3.4)){T.last=T.t;T.shots.push({x:w*(w>h?.62:.5)})}if(T.last>T.t)T.last=0;T.shots.forEach(o=>o.x-=dt*(go?105:50));T.shots=scene==='boss'?T.shots.filter(o=>o.x>-20):[]}
 if(!sc1)sc0=sc1=scene;if(scene!==sc1){sc0=sc1;sc1=scene;wipe=calm?1:0}
