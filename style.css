@@ -333,3 +333,11 @@ html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root
 /* her words get the space to themselves */
 .slide .ob.q.up~.ob:not(.up){opacity:0;visibility:hidden}
 @media(max-width:800px){.slide .ob.q>*{zoom:var(--qz,1)}}
+/* game music: one title, the songs and a player. While it plays the game gets the whole screen */
+.ost .gt h2{font-size:min(clamp(42px,5.4vw,96px),13svh);max-width:8em}.ost .gt{transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1),visibility .45s}.ost.play .gt{opacity:0;visibility:hidden;transform:translateY(-14px)}
+.gk{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}.ost .gb{margin:0}#gd:empty{display:none}.ost{touch-action:pan-y;user-select:none;-webkit-user-select:none}.ost.full{touch-action:none}
+.ost::before{transition:opacity .5s}.ost.play::before{background:linear-gradient(transparent 58%,rgba(5,5,18,.82) 86%)}
+.ost .mps{display:flex;gap:4px;margin:8px 0 0;overflow:visible;padding-bottom:26px}.ost .mps button{min-width:0;width:auto;flex:1 1 var(--w);padding:0;height:22px;position:relative;border-top-width:4px}.ost .mps span{position:absolute;left:0;top:7px;white-space:nowrap;font-size:16px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}.ost .mps b{display:inline;font-size:16px}.ost .mps .on span{opacity:1}.ost .mps button:nth-last-child(-n+2) span{left:auto;right:0}
+@media(hover:hover){.ost .mps:hover .on span{opacity:0}.ost .mps button:hover span{opacity:1!important}}
+@media(max-width:800px){.ost .gp{display:flex;flex-direction:column}.gk{display:contents}.gs{order:1}#gd{order:2}.ost .mp{order:3;margin-top:12px}.ost .gb{order:4;margin-top:6px}.ost .gb .hear{flex:1;justify-content:center;text-align:center}.ost .gt h2{font-size:clamp(40px,12vw,56px)}.ost .mps{margin-right:0}.gs{flex-wrap:nowrap;justify-content:space-between;gap:10px}.gs button{font-size:clamp(16px,4.7vw,21px);white-space:nowrap}.ost.play::before{background:linear-gradient(transparent 56%,rgba(5,5,18,.86) 78%)}}
+html.gon .bar{transform:translateY(110%)}.ost{transition:padding-bottom .3s}html.gon .ost:not(.full){padding-bottom:26px}
