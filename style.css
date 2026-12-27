@@ -200,14 +200,14 @@ footer{padding:0 var(--g) 40px;display:flex;flex-wrap:wrap;gap:6px 30px}footer a
 @media(max-width:1180px){.lead:has(.tik){grid-template-columns:minmax(0,2.1fr) minmax(0,.68fr)}.lead:has(.tik)>:last-child{grid-column:1/-1}}
 @media(max-width:800px){.lead:has(.tik){grid-template-columns:minmax(0,1fr)}.tik{width:min(72%,300px);margin:0 auto}.lead:has(.tik)>:last-child{order:0}.lead>.vid{order:1}.lead>.tik{order:2}}
 .lead .nums{gap:8px clamp(14px,1.3vw,26px)}.lead .nums dt{font-size:clamp(28px,2.1vw,42px)}
-@media(max-width:800px){.rt{padding-top:8px}.rt h2{font-size:26px}.rb{gap:8px}.rb [data-rl]{display:none}.rb .ra{width:44px;height:44px;font-size:15px}.rb .ra[data-rs="-1"]{margin:0}.slide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:12px;align-items:stretch;padding:4px var(--g) 14px}.slide h3{font-size:36px;order:0}.slide .tx{display:contents}.stage{order:1;height:auto;min-height:0;margin:0 calc(var(--g)*-1)}.st{order:2;margin:0}.ob.v,.ob.w{width:min(100cqw,177cqh)}.ob.q{width:88cqw}.ob.q .big{font-size:min(8cqw,9.5cqh,34px)}.ob.q .sm{font-size:min(16px,4.6cqh);margin-top:3cqh}.ob.q .by{margin-top:10px}.dn{margin-top:8px;font-size:15px}.st button[data-b]{font-size:19px;padding:.4em 0;min-height:44px}.sx p{font-size:16px}.sx .hear{margin:12px 0 14px;min-height:44px}.sx p:last-child:not(:empty){padding-bottom:12px}}
+
 @media(max-height:760px) and (min-width:801px){.slide h3{font-size:clamp(36px,4vw,60px)}.st{margin-top:18px}}
 .ob.past{opacity:0;visibility:hidden;transition:transform .9s cubic-bezier(.3,.9,.25,1),opacity .35s,visibility .9s}
 /* Heavenly: TikTok, then the full video */
 #videos:has(.hv){padding-top:0;scroll-margin-top:calc(var(--top)*-1)}.hv{height:260svh;margin:0 calc(var(--g)*-1);scroll-margin-top:calc(var(--top)*-1)}.hv .ob{transition:none}.hv .sub{margin-top:14px;font-size:clamp(18px,1.4vw,24px)}.hv .nums{margin:18px 0 22px;display:flex;gap:10px clamp(20px,2.2vw,44px)}.hv .nums dt{font-size:clamp(30px,2.6vw,52px)}.hv .sx .hear{margin-top:0}.hv .tik{width:100%;height:100%;margin:0}
-@media(max-width:800px){.hv{height:230svh}.hv .slide{grid-template-rows:auto auto minmax(0,1fr) auto}.hv .sub{margin-top:-6px;font-size:16px;order:0}.hv .nums{margin:10px 0 14px}.hv .nums dt{font-size:28px}}
+
 .hv .vid{margin:0!important}
-.hv .nums dd{white-space:nowrap}@media(max-width:800px){.slide{padding-top:12px}.tv{scroll-margin-top:0}.chat ol{bottom:14px}}
+.hv .nums dd{white-space:nowrap}@media(max-width:800px){.tv{scroll-margin-top:0}.chat ol{bottom:14px}}
 
 .cr{flex-basis:100%;width:100%;font-size:15px;opacity:.75}.cr summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.cr ul{list-style:none;margin:6px 0 0;padding:0;columns:3 260px;gap:28px}.cr li{padding:4px 0;break-inside:avoid;line-height:1.35}
 .cr li a{display:inline;min-height:0;padding:0}
@@ -227,5 +227,34 @@ footer{padding:0 var(--g) 40px;display:flex;flex-wrap:wrap;gap:6px 30px}footer a
 .slide:has(.kept) .ob.q{top:59cqh;height:41cqh;width:min(94cqw,98cqh);transform:translate(-50%,0);display:flex;flex-direction:column;justify-content:center}.slide:has(.kept) .ob.q .big{font-size:min(4cqw,5.6cqh,44px);line-height:1.05;letter-spacing:-.045em}.slide:has(.kept) .ob.q .sm{font-size:min(1.9cqw,2.7cqh,18px);margin-top:1.6cqh}.slide:has(.kept) .ob.q .by{margin-top:1.8cqh;font-size:17px}.slide:has(.kept) .dn{margin-top:.8cqh;font-size:15px}
 .vsw{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 20px;border:2px solid currentColor;width:max-content;max-width:100%}.vsw button{opacity:1;padding:0 18px;min-height:46px;font-weight:600;font-size:17px;letter-spacing:-.02em}.vsw button+button{border-left:2px solid currentColor}.vsw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 
-@media(max-width:800px){.slide .ob.kept{width:min(100cqw,98cqh)}.slide:has(.kept) .ob.q{width:92cqw}.slide:has(.kept) .ob.q .big{font-size:min(6cqw,7.4cqh,27px)}.slide:has(.kept) .ob.q .dn{display:block;font-size:15px;margin-top:4px}.slide:has(.kept) .ob.q .sm{display:none}.slide:has(.kept) .ob.q .by{margin-top:8px;font-size:15px}.slide:has(.kept) .ob.q .fc{width:26px;height:26px}.vsw{margin:8px 0 10px}.vsw button{min-height:44px;font-size:16px;padding:0 14px}}
+
 .ab.yt.after .ya canvas{opacity:1}
+
+/* reel beside the finished song in the last step */
+.ex{position:absolute;right:3cqw;top:50%;width:min(33cqw,68cqh);aspect-ratio:400/554;transform:translate(24%,-50%) rotate(5deg);opacity:0;visibility:hidden;transition:transform .9s cubic-bezier(.3,.9,.25,1),opacity .6s,visibility .6s}.slide:has(.kept) .ex{opacity:1;visibility:visible;transform:translate(0,-50%)}
+.slide:has(.ex) .ob.kept,.slide:has(.ex):has(.kept) .ob.q{left:31cqw;width:min(60cqw,98cqh)}.rlk,.seg{display:none}
+/* phones: it reads like a story. bars on top, one line, one thing to look at, one button */
+@media(max-width:800px){.hv{height:230svh}.rt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.slide,.hv .slide{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:0;align-items:stretch;padding:14px 0 calc(76px + env(safe-area-inset-bottom))}
+.seg{display:flex;gap:5px;padding:0 var(--g)}.seg i{flex:1;height:3px;background:color-mix(in srgb,currentColor 28%,transparent);position:relative;overflow:hidden}.seg i::after{content:"";position:absolute;inset:0;background:currentColor;transform:scaleX(0);transform-origin:0 0}.seg .on::after{transform:scaleX(var(--f,0))}.seg .was::after{transform:none}
+.slide .tx{display:contents}.slide h3,.hv .slide h3{font-size:17px;line-height:1.2;letter-spacing:-.02em;font-weight:600;padding:12px var(--g) 0;opacity:.75}.hv .sub{display:none}
+.st{display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:2px var(--g) 0;align-items:start}.st li{grid-area:1/1;position:static;border:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.st li::before{display:none}.st li.on{opacity:1;visibility:visible;transition-delay:.12s}
+.st button[data-b],.st .on button[data-b]{font-size:clamp(30px,8.6vw,40px);line-height:1;letter-spacing:-.05em;font-weight:700;padding:0;min-height:0;opacity:1;text-wrap:balance;pointer-events:none;translate:0 18px;transition:translate .7s cubic-bezier(.2,.9,.2,1)}.st .on button[data-b]{translate:0}
+.sx,.st .on .sx{display:block;opacity:1;visibility:inherit;margin-top:9px}.sx>div{overflow:visible}.sx p{font-size:17px;line-height:1.35;opacity:.85;padding:0!important;text-wrap:pretty}
+.sx .hear,.hv .sx .hear,.vsw{position:absolute;left:var(--g);right:var(--g);bottom:calc(14px + env(safe-area-inset-bottom));margin:0;width:auto;max-width:none;min-height:52px;justify-content:center;font-size:18px}.vsw button{flex:1;min-height:48px;padding:0 6px;font-size:17px}
+.rlk{display:inline-block;padding:8px 0 0;font-size:17px;font-weight:600;min-height:40px;text-underline-offset:.25em}
+.hv .nums{margin:12px 0 0;gap:0 28px}.hv .nums dt{font-size:30px}.hv .nums dd{font-size:15px}
+.stage{order:9;height:auto;min-height:0;margin:16px 0 0}
+.ob{transform:translate(-50%,-50%) translateX(calc(var(--d,0)*88cqw)) rotate(calc(var(--d,0)*7deg)) scale(calc(1 - var(--a,0)*.12));opacity:calc(1 - var(--a,0))}
+.ob.v{width:100cqw}.ob.w{width:calc(100cqw - 2*var(--g));height:min(100cqh,calc(100cqw - 2*var(--g)))}.ob.w .aft{height:100%}.ob.w .aft>img{height:100%;object-fit:cover}.ob.p{height:100cqh}
+.slide .ob.kept{width:min(100cqw,104cqh);height:auto;top:min(28.2cqw,29.3cqh)}.slide .ob.w.kept{width:min(calc(100cqw - 2*var(--g)),100cqh);height:56cqh;top:28cqh}
+.slide:has(.kept) .ob.q,.slide:has(.ex):has(.kept) .ob.q{left:50%;top:min(56.4cqw,58.6cqh);height:auto;bottom:0;width:calc(100cqw - 2*var(--g));justify-content:flex-start;padding-top:18px}.slide:has(.w.kept) .ob.q{top:56cqh}.slide:has(.ex) .ob.kept{left:50%;width:min(100cqw,104cqh)}
+.slide:has(.kept) .ob.q .big{font-size:clamp(19px,min(6.2cqw,6.2cqh),28px);line-height:1.08;letter-spacing:-.04em}.slide:has(.kept) .ob.q .sm{display:none}.slide:has(.kept) .ob.q .dn{display:block;font-size:16px;margin-top:10px}.slide:has(.kept) .ob.q .dn~.by{display:none}.slide:has(.kept) .ob.q .by{margin-top:12px;font-size:16px}.slide:has(.kept) .ob.q .fc{width:28px;height:28px}
+.ex{display:none}.rlk{display:inline-block}}
+
+/* Heavenly: one at a time, the TikTok gets the whole stage first */
+.hv .ob{transform:translate(-50%,-50%) translateX(calc(var(--d,0)*96cqw)) scale(calc(1 - var(--a,0)*.14));opacity:calc(1 - var(--a,0)*1.5)}.hv .ob.p{height:100cqh}
+@media(max-width:800px){.ob.v{top:44%}.slide .ob.v.kept{top:min(28.2cqw,29.3cqh)}
+.hv .ob{transform:translate(-50%,-50%) translateX(calc(var(--d,0)*100cqw)) rotate(calc(var(--d,0)*5deg))}.hv .ob.p{height:calc(100cqh + 62px);top:calc(50% + 31px);max-width:100cqw}
+.hv .stage{margin-top:12px}.hv .st li:first-child .sx p{display:none}.hv .st li .nums{margin:0;display:block}.hv .st li .nums div{display:flex;gap:.4em;align-items:baseline}.hv .st li:first-child .nums div:first-child{display:none}.hv .nums dt,.hv .nums dd{font-size:17px;letter-spacing:-.01em;margin:0;line-height:1.35}.hv .nums dt{font-weight:700}}
+@media(max-width:800px) and (max-height:700px){.slide:has(.ex):has(.kept) .ob.q{padding-top:12px}.slide:has(.ex):has(.kept) .ob.q .big{font-size:17px}.slide:has(.ex):has(.kept) .ob.q .by{margin-top:7px;font-size:15px}}
