@@ -2,7 +2,7 @@
 (()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,box=document.createElement('div');box.className='dots';box.setAttribute('aria-hidden','true');
 let el=null,B=[],w=0,H=0,last=0,raf=0,lev=()=>0,lv=0,t0=0;const M={x:-1e5,y:0,px:0,py:0,at:-1e9};
-const size=()=>{if(!el)return;w=el.clientWidth;H=el.clientHeight;const m=Math.min(w,H*1.3),mob=w<801;B.forEach(b=>{b.R=b.r*m*(mob?1.15:1);b.hx=b.x*w;b.hy=b.y*H*(mob?.62:1);b.e.style.width=b.e.style.height=2*b.R+'px'})};
+const size=()=>{if(!el)return;w=el.clientWidth;H=el.clientHeight;const m=Math.min(w,H*1.3),mob=w<801;B.forEach(b=>{b.R=b.r*m*(mob?1.15:1);b.hx=b.x*w;b.hy=mob?Math.max(b.y*H*.62,64+b.R*1.4):b.y*H;b.e.style.width=b.e.style.height=2*b.R+'px'})};
 const step=ms=>{raf=requestAnimationFrame(step);if(!el?.isConnected||document.hidden)return;const top=el.getBoundingClientRect().top;if(top<-H){last=ms;return}const dt=Math.min(.04,(ms-last)/1000||.016),t=(ms-t0)/1000;last=ms;lv+=(lev()-lv)*.2;
 B.forEach((b,i)=>{const gx=b.hx+Math.sin(t*b.s+i*2.1)*b.R*.38,gy=b.hy+Math.cos(t*b.s*.83+i*1.3)*b.R*.34-top*b.z*.45;b.vx+=((gx-b.px)*1.5-b.vx*1.5)*dt;b.vy+=((gy-b.py)*1.5-b.vy*1.5)*dt;
 const dx=b.px-M.x,dy=b.py-M.y,d=Math.hypot(dx,dy)||1,near=b.R+90;if(ms-M.at<900&&d<near){const f=(1-d/near)*1500*(.4+b.z);b.vx+=dx/d*f*dt+M.px*dt*2.2;b.vy+=dy/d*f*dt+M.py*dt*2.2}
