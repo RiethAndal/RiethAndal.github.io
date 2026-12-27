@@ -23,7 +23,6 @@ function sitePage(C){
 <script src="shell.js${q}"></script>
 <script src="game.js${q}"></script>
 <script src="light.js${q}"></script>
-<script src="rings.js${q}"></script>
 <script src="hero.js${q}"></script>
 <script src="app.js${q}"></script>
 </body>
